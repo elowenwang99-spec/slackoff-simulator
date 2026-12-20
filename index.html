@@ -1461,13 +1461,15 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
             <span class="intel-tag orange">核心玩法</span>
             <div class="intel-desc">
               1. <strong>摸鱼晋升：</strong>完成本关摸鱼玩法涨满进度，同时维持精神值不归零。<br />
-              2. <strong>极限切屏：</strong>老板靠近时按【老板键】切回表格并敲字伪装；到达前 0.35s 极限切屏触发 <strong>3倍金币暴击</strong>！<br />
+              2. <strong>极限切屏：</strong>老板靠近时按【老板键】切回表格并敲字伪装；到达前最后 0.35 秒内完成切屏触发 <strong>3倍金币暴击</strong>！<br />
               3. <strong>黑市成长：</strong>每关结束用摸鱼币买外设，迎接更离谱的高级关卡。
             </div>
           </div>
           <div style="display:flex;align-items:center;justify-content:center;gap:10px;font-size:13px;font-weight:800;flex-wrap:wrap">
             <span>🔊 开启声音，使用体验更佳</span>
             <button type="button" id="listen" style="background:var(--gold);border:var(--border-sm);box-shadow:var(--shadow-sm);border-radius:7px;padding:7px 12px;color:#111;font-weight:900">试听</button>
+            <button id="audio-mode" style="background:white;color:#111;border:2px solid;border-radius:7px;padding:7px;font-weight:800">切换音频</button>
+            <small id="sound-status" role="status" style="width:100%;text-align:center;color:#484848"></small>
           </div>
           <button id="start-btn" class="primary-btn" type="button">开始摸鱼</button>
         </div>
@@ -1564,6 +1566,53 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
         constructor() {
           this.ctx = null;
           this.muted = false;
+          this.media = navigator.maxTouchPoints>0;
+          this.player = new Audio();
+          this.player.setAttribute('playsinline','');
+          this.clips = new Map();
+          this.ticket=0;
+        }
+        // Reuse one media element across gestures and automatic patrol cues.
+        clip(f,g,type,dur,vol){
+          const key=[f,g,type,dur,vol].join('/');
+          if(this.clips.has(key))return this.clips.get(key);
+          const rate=22050,n=Math.ceil(rate*dur),buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
+          const word=(p,t)=>[...t].forEach((c,i)=>v.setUint8(p+i,c.charCodeAt(0)));
+          word(0,'RIFF');word(8,'WAVEfmt ');word(36,'data');
+          for(const [p,x] of [[4,36+n*2],[16,16],[24,rate],[28,rate*2],[40,n*2]]) v.setUint32(p,x,true);
+          for(const [p,x] of [[20,1],[22,1],[32,2],[34,16]])v.setUint16(p,x,true);
+          let phase=0;
+          for(let i=0;i<n;i++){
+            const t=i/n;
+            phase+=(f+(g-f)*t)/rate;
+            const a=Math.sin(phase*Math.PI*2);
+            const wave=type==='square'?Math.sign(a):type==='triangle'?2*Math.asin(a)/Math.PI:a;
+            v.setInt16(44+i*2,Math.round(31000*wave*Math.min(.65,vol*3)*Math.min(1,i/50)*Math.exp(-4*t)*(1-t)),true);
+          }
+          const url=URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));
+          this.clips.set(key,url);
+          return url;
+        }
+        playClip(f,g,type,dur,vol){
+          const id=++this.ticket;
+          const failed=()=>{
+            if(id!==this.ticket||this.muted)return;
+            this.media=false;
+            this.tone(f,g,type,dur,vol);
+            showToast('已改用合成音效，若无声请轻点扬声器重试');
+          };
+          try{
+            this.player.src=this.clip(f,g,type,dur,vol);
+            const play=this.player.play();
+            if(play)play.catch(failed);
+          }catch(e){failed()}
+        }
+        test(){
+          this.hello();
+          setTimeout(()=>{
+            const ok=this.media?this.player.currentTime>0:this.ctx?.state==='running';
+            $('sound-status').textContent=(this.media?'媒体音效':'合成音效')+(ok?'已启动。听不到？请切换音频或检查媒体音量。':'未启动，请再次试听或使用系统浏览器。');
+          },550);
         }
         unlock() {
           try {
@@ -1578,6 +1627,13 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
         }
         tone(f1, f2, type, dur, vol, delay=0) {
           if (this.muted) return;
+          if(this.media){
+            if(delay){
+              const id=this.ticket;
+              setTimeout(()=>{if(this.ticket===id&&!this.muted&&this.media)this.playClip(f1,f2,type,dur,vol)},delay*1000);
+            }else this.playClip(f1,f2,type,dur,vol);
+            return;
+          }
           try {
             this.unlock();
             if (!this.ctx) return;
@@ -1602,7 +1658,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
           const f=[523,587,659,784,880][Math.min(4,Math.floor(state.progress/20))];
           this.tone(f,f*1.25,'triangle',0.115,0.16);
         }
-        type() { this.tone(260 + Math.random() * 140, 120, 'square', 0.035, 0.05); }
+        type() { this.tone(260 + Math.floor(Math.random()*5)*35, 120, 'square', 0.035, 0.05); }
         whoosh() { this.tone(360, 150, 'sine', 0.11, 0.1); }
         step() { this.tone(175, 80, 'triangle', 0.14, 0.18); this.tone(680, 290, 'triangle', 0.065, 0.13, 0.035); }
         bad() { this.tone(180, 90, 'sawtooth', 0.18, 0.12); }
@@ -1629,11 +1685,11 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
       const LEVELS = [
         {
           lv: 1, rank: 'Lv.1 摸鱼实习生', app: '刷短视频', modeType: 'CARD',
-          safeMin: 3.8, safeMax: 5.8, warnBase: 1.75, dangerMin: 2.0, dangerMax: 3.0,
-          gain: 5.5, coins: 12, sanityDrain: 5.5, susRate: 34,
+          safeMin: 3.5, safeMax: 3.5, warnBase: 1.75, dangerMin: 2.0, dangerMax: 3.0,
+          gain: 4, coins: 3, sanityDrain: 5.5, susRate: 34,
           hasNoise: false, colleague: false, fakeout: 0, interrogate: false, fog: false, silentBoss: 0,
           intel: [
-            { tag: '本关玩法', cls: 'orange', title: '📱 刷短视频入门', desc: '点击或上滑屏幕刷视频，涨满 100% 摸鱼进度即可晋升。注意顶部老板动向，及时按【老板键】切回工作表格并点击假装敲字！' }
+            { tag: '本关玩法', cls: 'orange', title: '📱 刷短视频入门', desc: '点击刷视频。进度到 48% 后，先躲过一次巡视。老板靠近时按【老板键】，连续点表格假装敲字。等他离开再切回来，刷满 100% 晋升。' }
           ],
           cards: [
             { tag: '# 职场日常', meta: '1.2w赞', title: '如何用一张空白表格在工位优雅坐满八小时', sub: '点击屏幕刷下一条视频', l: '@摸鱼观察员', r: '♥ 1.2w' },
@@ -2019,6 +2075,10 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
         const lv = getLevel();
 
         if (lv.modeType === 'CARD') {
+          if(lv.lv===1&&!state.survived&&state.progress>=48){
+            el.slackHint.textContent='先躲过一次巡视 · 老板靠近时按老板键';
+            return;
+          }
           sfx.tap();
           addNoise(14);
           const earned = Math.round(lv.coins * getComboMult());
@@ -2028,6 +2088,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
           state.totalCoins += earned;
           state.cardIdx++;
           setupSlackModeUI();
+          if(lv.lv===1&&!state.survived&&state.progress===48)el.slackHint.textContent='先躲过一次巡视 · 老板靠近时按老板键';
           el.slackCard.classList.remove('bump');
           void el.slackCard.offsetWidth;
           el.slackCard.classList.add('bump');
@@ -2129,20 +2190,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
         sfx.whoosh();
         const toWork = state.mode === 'SLACKING';
 
-        if (toWork && state.bossState === 'WARNING' && state.bossTimer <= 0.35) {
-          state.combo++;
-          state.maxCombo = Math.max(state.maxCombo, state.combo);
-          state.perfectDodges++;
-          const bonus = getLevel().coins * 3;
-          state.coins += bonus;
-          state.totalCoins += bonus;
-          state.sanity = Math.min(100, state.sanity + 16);
-          sfx.perfect();
-          el.goldFlash.classList.add('active');
-          setTimeout(() => el.goldFlash.classList.remove('active'), 240);
-          spawnFloat(`⚡极限卡点！🪙+${bonus}`, 'float-gold');
-        }
-
+        state.margin=toWork&&state.bossState==='WARNING'?state.bossTimer-getSwitchSec():null;
         if (toWork) clearAllQTE();
         state.mode = 'SWITCHING';
         state.switchTarget = toWork ? 'WORKING' : 'SLACKING';
@@ -2157,6 +2205,21 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
       function finishSwitch() {
         el.switchOverlay.classList.remove('active');
         state.mode = state.switchTarget;
+        if(state.mode==='WORKING'&&state.margin!==null&&state.margin>=0&&state.margin<=0.35){
+          state.combo++;
+          state.maxCombo = Math.max(state.maxCombo, state.combo);
+          state.perfectDodges++;
+          const bonus = getLevel().coins * 3;
+          state.coins += bonus;
+          state.totalCoins += bonus;
+          state.sanity = Math.min(100, state.sanity + 16);
+          sfx.perfect();
+          el.goldFlash.classList.add('active');
+          setTimeout(() => el.goldFlash.classList.remove('active'), 240);
+          spawnFloat(`⚡险过 ${Math.round(state.margin*1000)}ms · 🪙+${bonus}`, 'float-gold');
+        }
+
+        state.margin=null;
         if (state.mode === 'WORKING') {
           el.slackView.style.display = 'none';
           el.workView.style.display = 'flex';
@@ -2280,6 +2343,10 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
           el.bossEyeL.setAttribute('fill', '#FF5C00');
           el.bossEyeR.setAttribute('fill', '#FF5C00');
         } else if (ns === 'LEAVE') {
+          if(state.levelIdx===0&&!state.survived){
+            state.survived=true;
+            showToast('躲过巡视！按「继续摸鱼」刷满进度');
+          }
           state.bossTimer = 0.85;
           if (state.colState !== 'PEEK') el.susWrap.classList.remove('active');
           el.envPill.textContent = '老板转身离开了';
@@ -2352,7 +2419,13 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
         if (state.mode === 'SWITCHING') {
           state.switchLeft -= dt;
           el.switchBarFill.style.width = Math.min(100, (1 - state.switchLeft / state.switchTotal) * 100) + '%';
-          if (state.switchLeft <= 0) finishSwitch();
+          if(state.switchLeft<=0){
+            if(state.margin!==null&&state.margin<0){
+              triggerGameOver('慢了 '+Math.ceil(-state.margin*1000)+' 毫秒，切屏时被抓包！');
+              return;
+            }
+            finishSwitch();
+          }
         }
 
         // 带薪拉屎无敌状态
@@ -2416,7 +2489,12 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
 
         if (state.bossTimer <= 0) {
           if (state.bossState === 'SAFE') setBossState('WARNING');
-          else if (state.bossState === 'WARNING') setBossState('DANGER');
+          else if (state.bossState === 'WARNING') {
+            setBossState('DANGER');
+            if(state.mode==='SLACKING'||state.mode==='SWITCHING'){
+              triggerGameOver('老板已经到工位了！下次提前切回表格。');return;
+            }
+          }
           else if (state.bossState === 'DANGER') setBossState('LEAVE');
           else if (state.bossState === 'LEAVE') {
             if (!state.bossFakeoutUsed && Math.random() < lv.fakeout) {
@@ -2554,6 +2632,8 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
         state.colState = 'IDLE';
         state.colTimer = 6.0;
         state.qteHits = 0;
+        state.survived=false;
+        state.margin=null;
         state.qteSpawnTimer = 0.8;
         state.peeking = false;
         state.iqActive = false;
@@ -2655,6 +2735,8 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
           evalText = `${reason} 别灰心，每个摸鱼大师都是从被抓包开始的！`;
         }
 
+        const style=state.perfectDodges>=2?'极限卡点王':state.perfectDodges?'踩点高手':state.levelIdx>=2?'稳健派老油条':state.totalCoins?'带薪冲浪选手':'工位观察员';
+        evalText='【'+style+'】'+evalText;
         lastCertData = {
           heading: win ? '摸鱼大师认证书' : '摸鱼战绩认证卡',
           stamp,
@@ -2791,14 +2873,15 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
       /* =======================================================================
          13. 双端事件绑定与调参控制
          ======================================================================= */
-      $('listen').onclick=()=>{
-        sfx.hello();
-        setTimeout(()=>{
-          if(!sfx.ctx || sfx.ctx.state!=='running') showToast('音频未启动，请用系统浏览器打开后重试');
-        },650);
+      $('listen').onclick=()=>sfx.test();
+      $('audio-mode').onclick=()=>{
+        sfx.ticket++;
+        sfx.player.pause();
+        sfx.media=!sfx.media;
+        sfx.test();
       };
       function recoverAudio(){
-        if(!sfx.muted && sfx.ctx && sfx.ctx.state!=='running') sfx.unlock();
+        if(!sfx.media && !sfx.muted && sfx.ctx && sfx.ctx.state!=='running') sfx.unlock();
       }
       document.addEventListener('touchend',recoverAudio,{capture:true,passive:true});
       document.addEventListener('click',recoverAudio,true);
@@ -2822,7 +2905,9 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
       // 音效与调参面板
       el.muteBtn.addEventListener('click', () => {
         sfx.muted = !sfx.muted;
-        if(!sfx.muted) sfx.hello();
+        sfx.ticket++;
+        if(sfx.muted)sfx.player.pause();
+        else sfx.hello();
         el.muteBtn.textContent = sfx.muted ? '🔇' : '🔊';
       });
 
