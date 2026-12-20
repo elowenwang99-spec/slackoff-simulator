@@ -1256,7 +1256,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
 .intro-copy{font-size:14px;line-height:1.55;font-weight:600}
 .intro-copy p{margin:0 0 5px}
 .intro-copy strong{display:inline-block;background:linear-gradient(transparent 60%,#ffce58 60%)}
-.hr{border-left-color:var(--red);line-height:1.7}
+.hr{border:2px solid var(--ink);line-height:1.7}
 .hr strong{display:block;color:#b52218;font-size:1.12em;margin-bottom:4px}
 #sound-status:empty{display:none}
 @media(max-height:700px),(max-width:400px){
@@ -1273,7 +1273,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
 [data-kind="钟表派"] .watch,[data-kind="急性子"] .rush,[data-kind="慢性子"] .coffee,[data-kind="巡楼狂"] .patrol{display:inline}
 @media(prefers-reduced-motion:no-preference){
 .watch{animation:raise 2.5s infinite;transform-origin:-25px 17px}
-.coffee{animation:sip 3.6s infinite}
+.cup-hand{animation:sip 3.6s infinite}
 [data-kind="急性子"] .boss-face{animation:bob .33s infinite alternate}
 [data-kind="巡楼狂"] .boss-face{animation:scan 2s infinite alternate}
 }
@@ -1371,7 +1371,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
                   <circle cx="-4" cy="21" r="6" fill="#ffc68d"/>
                   <circle cx="-15" cy="27" r="8" fill="#ffce43"/><path d="M-15 22V27L-11 29" fill="none" stroke-width="2"/>
                 </g>
-                <g class="look coffee">
+                <g class="look coffee cup-hand">
                   <path d="M-37 19Q-49 17-44 27L-37 29" fill="none"/>
                   <path d="M-39 14H-17L-20 33H-36Z" fill="#fff"/>
                   <path d="M-33 9q-4-4 0-9M-25 9q-4-4 0-9" stroke="#fff" fill="none"/>
@@ -1552,12 +1552,12 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
       <!-- 摸鱼黑市商店 -->
       <div id="shop-modal" class="modal-backdrop">
         <div class="modal-card">
-          <div class="modal-title" style="font-size:19px;">📈 晋升通知</div>
+          <div class="modal-title" style="font-size:19px;">🛒 摸鱼黑市</div>
           <div id="shop-subtitle" style="text-align:center;font-size:12px;font-weight:800;color:var(--blue);"></div>
           <div id="promotion" class="cert-eval" style="white-space:pre-line;background:#fff1bf"></div>
-          <div style="text-align:center;font-size:14px;font-weight:900;">🛒 摸鱼黑市 · 余额 <span id="shop-coins">🪙 0</span></div>
+          <div style="text-align:center;font-size:14px;font-weight:900;">当前余额 <span id="shop-coins">🪙 0</span></div>
           <div id="shop-list" class="shop-list"></div>
-          <button id="next-level-btn" class="primary-btn" type="button">接受任命 →</button>
+          <button id="next-level-btn" class="primary-btn" type="button">进入下一关 →</button>
         </div>
       </div>
 
@@ -2696,6 +2696,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
 
         el.intelTitle.textContent = `📋 战前情报 · ${lv.rank}`;
         const briefing=idx===0?lv.intel:[{tag:'本关老板',cls:'orange',title:manager.name,desc:manager.tip},...lv.intel];
+        if(idx>0 && idx!==2)briefing.unshift({tag:'晋升特权',cls:'green',title:perks[idx].split(' · ')[0],desc:perks[idx].split(' · ')[1]});
         el.intelBody.innerHTML = briefing.map(it => `
           <div class="intel-card">
             <span class="intel-tag ${it.cls}">${it.tag}</span>
@@ -2704,6 +2705,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
           </div>
         `).join('');
         el.intelModal.classList.add('active');
+        el.intelModal.querySelector('.modal-card').scrollTop=0;
       }
 
       function startLevel() {
@@ -2759,15 +2761,11 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
 
       const perks=['','独立工位 · 操作噪音降低 15%','弹性离岗 · 解锁「带薪拉屎」，免疫巡视 4.5 秒','管理层信任 · 巡视时发呆，怀疑增长减慢 20%','自由考勤 · 离岗冷却从 25 秒缩短至 15 秒'];
       function openShop() {
-        const nextLv = LEVELS[state.levelIdx + 1];
-        el.shopSubtitle.textContent = `${getLevel().rank} → ${nextLv.rank}`;
+        el.shopSubtitle.textContent = getLevel().rank+' · 本关完成';
         const bonus=Math.min(3,state.levelPerfect)*10;
         state.coins+=bonus;
         state.totalCoins+=bonus;
-        $('promotion').textContent=`新特权　${perks[nextLv.lv-1]}
-本关躲过 ${state.levelEscapes} 次巡视 · 极限逃脱 ${state.levelPerfect} 次
-${bonus?'晋升奖金 +'+bonus+' 枚摸鱼币':'每次极限逃脱奖励 10 币，每次晋升最多 30 币'}`;
-        el.nextLevelBtn.textContent='接受任命 · '+nextLv.rank+' →';
+        $('promotion').textContent=`躲过巡视 ${state.levelEscapes} 次 · 极限切屏 ${state.levelPerfect} 次 · 奖金 +${bonus} 币`;
         el.shopModal.querySelector('.modal-card').scrollTop=0;
         el.shopCoins.textContent = `🪙 ${state.coins}`;
         el.shopList.innerHTML = '';
@@ -2819,16 +2817,49 @@ ${bonus?'晋升奖金 +'+bonus+' 枚摸鱼币':'每次极限逃脱奖励 10 币�
         showCertificate(false, reason);
       }
 
+      const reviewBags=new Map();
+      function pickReview(key,lines){
+        let bag=reviewBags.get(key);
+        if(!bag){bag={left:[],last:-1};reviewBags.set(key,bag)}
+        if(!bag.left.length)bag.left=lines.map((_,i)=>i);
+        const choices=bag.left.filter(i=>i!==bag.last);
+        bag.last=choices[Math.floor(Math.random()*choices.length)];
+        bag.left.splice(bag.left.indexOf(bag.last),1);
+        return lines[bag.last];
+      }
       function showCertificate(win, reason) {
         const work=state.workSeconds,slack=state.slackSeconds;
         const efficiency=100*slack/(slack+work||1);
         const grade=win?(efficiency>=80||state.perfectDodges>=3?'S+':'S'):['D','C','B','A','A+'][state.levelIdx];
-        const [persona,comment]=win||state.escapes>=5?
-          ['表演型劳模','该员工在有限的工作时间内，展现了无限的个人发展潜力。建议立即晋升。']:
-          state.perfectDodges?['极限卡点王','每次路过，他都刚好打开报表。建议由他负责全公司的时间管理。']:
-          work>slack?['反向卷王','说好一起摸鱼，你怎么真把表做完了？下次记得给自己放个假。']:
-          state.escapes?['工位潜伏者','每次巡视都在忙，问他忙什么，他说在等下次巡视。']:
-          ['带薪体验官','入职时眼里有光，走近一看，是购物车的反光。建议先熟悉老板键。'];
+        const persona=win||state.escapes>=5?'表演型劳模':state.perfectDodges?'极限卡点王':work>slack?'反向卷王':state.escapes?'工位潜伏者':'带薪体验官';
+        const reviews={
+          '表演型劳模':[
+            '该员工在有限的工作时间内，展现了无限的个人发展潜力。建议立即晋升。',
+            `我去看了 ${state.escapes} 趟，每次都在忙。看来是我走得太勤，耽误他出成果了。`,
+            '年度述职只交了一张截图。放大一看，我还在截图里。',
+            `摸鱼效率 ${efficiency.toFixed(1)}%，比财务算工资还准。下季度的预算交给你了。`],
+          '极限卡点王':[
+            `极限切屏 ${state.perfectDodges} 次。公司运动会的接力赛，最后一棒交给你。`,
+            '每次我推开门，都能听到空格键壮烈牺牲的声音。',
+            '他对脚步声的敏感程度，让我怀疑自己才是被考勤的那个。',
+            '反应这么快，怎么群里的“收到”要等到下班才发？'],
+          '反向卷王':[
+            '说好一起摸鱼，你怎么真把表做完了？下次记得给自己放个假。',
+            `实际工作 ${work.toFixed(1)} 秒。人事部来问，这部分能不能调休？`,
+            '本来安排你假装加班，没想到你顺手把下周的活也干了。',
+            '请勿擅自提高全组人均产出。同事们已经联名反映了。'],
+          '工位潜伏者':[
+            '每次巡视都在忙，问他忙什么，他说在等下次巡视。',
+            `巡视记录上有 ${state.escapes} 次一切正常。太正常了，明天我换双鞋。`,
+            '工位上常年摆着半杯热茶。我怀疑这个部门是茶在管。',
+            '周报写着“持续跟进”。今天才知道，他跟进的是我的行程。'],
+          '带薪体验官':[
+            '入职时眼里有光，走近一看，是屏幕的反光。',
+            '试用期最大的收获，是终于知道我从哪个方向走过来了。',
+            '建议把老板键贴上荧光贴。费用走部门培训预算。',
+            '刚给你建好工号，系统就弹出了离职交接单。人事说先别关。']
+        };
+        const comment=pickReview(persona,reviews[persona]);
         const stats=[['实际工作时间',work.toFixed(1)+' 秒'],['带薪摸鱼时间',slack.toFixed(1)+' 秒'],['成功欺骗老板',state.escapes+' 次'],['极限逃脱',state.perfectDodges+' 次'],['摸鱼效率',efficiency.toFixed(1)+'%'],['年度绩效',grade]];
         const stamp=win?'摸鱼大师':'人事已阅';
         const meta=getLevel().rank+' · 累计 '+state.totalCoins+' 枚摸鱼币';
