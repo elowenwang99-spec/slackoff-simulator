@@ -1264,11 +1264,11 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
 .intro-copy,.hr{font-size:12.5px}
 .hr{padding:7px 8px}
 }
-#boss-group{--coat:#334864;--tie:#ffb800}
-#boss-group[data-kind="钟表派"]{--coat:#164b83}
-#boss-group[data-kind="急性子"]{--coat:#732f3c;--tie:#ff3826}
-#boss-group[data-kind="慢性子"]{--coat:#227464;--tie:#fd9849}
-#boss-group[data-kind="巡楼狂"]{--coat:#584694;--tie:#63e2de}
+:is(#boss-group,.final-boss){--coat:#334864;--tie:#ffb800}
+:is(#boss-group,.final-boss)[data-kind="钟表派"]{--coat:#164b83}
+:is(#boss-group,.final-boss)[data-kind="急性子"]{--coat:#732f3c;--tie:#ff3826}
+:is(#boss-group,.final-boss)[data-kind="慢性子"]{--coat:#227464;--tie:#fd9849}
+:is(#boss-group,.final-boss)[data-kind="巡楼狂"]{--coat:#584694;--tie:#63e2de}
 .look{display:none}
 [data-kind="钟表派"] .watch,[data-kind="急性子"] .rush,[data-kind="慢性子"] .coffee,[data-kind="巡楼狂"] .patrol{display:inline}
 @media(prefers-reduced-motion:no-preference){
@@ -1281,6 +1281,26 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
 @keyframes sip{0%,55%,100%{transform:translate(0,0)}70%,87%{transform:translate(9px,-13px)}}
 @keyframes bob{to{transform:translateY(3px)}}
 @keyframes scan{0%,25%{transform:translateX(-6px) rotate(-6deg)}75%,100%{transform:translateX(6px) rotate(6deg)}}
+#quip,#clutch{position:absolute;pointer-events:none;font-weight:900;border:2px solid #111;background:white;box-shadow:3px 3px #111;border-radius:10px;padding:6px 9px;z-index:7}
+#quip{top:44%;left:calc(50% + min(10vw,72px));max-width:min(36%,190px);font-size:clamp(11px,1.5vw,15px)}
+#clutch{left:50%;top:40%;transform:translateX(-50%) rotate(-3deg);background:#ffcb23;color:#111;z-index:43;white-space:nowrap;text-align:center;font-size:clamp(16px,3vw,26px)}
+#clutch small{display:block;font-size:13px}
+#gold-flash.active{background:radial-gradient(ellipse,transparent 47%,#ffcf3044 72%,#ffba00aa),repeating-conic-gradient(from 10deg,transparent 0 7deg,#ffd00088 7.1deg 7.7deg,transparent 8deg 11deg);mask-image:radial-gradient(transparent 40%,black)}
+#records{font-size:12px;line-height:1.7;font-weight:700;white-space:pre-line}
+#records summary{cursor:pointer;color:#004ea2;font-weight:900}
+#ending{background:#182332;color:white;flex-direction:column;gap:3vh;text-align:center;overflow:auto}
+#ending.active{display:flex}
+#ending h2{font-size:clamp(18px,3vw,32px);margin:0;max-width:92%;line-height:1.5}
+#ending small{color:#ffd452;font-weight:900;letter-spacing:3px}
+#final-art{display:flex;align-items:end;justify-content:center;width:min(94%,640px);height:min(34vh,236px);background:linear-gradient(#c6dfed 67%,#bb865e 67%);border:4px solid #111;border-radius:12px;overflow:hidden;position:relative}
+#final-art svg{height:100%;width:100%}
+#final-art .desk{width:29%;margin:0 1.5% 4%;position:relative;border:5px solid #151515;background:#fff4ca;border-radius:6px;color:#111;height:49%;display:grid;place-items:center;font-size:clamp(18px,4vw,42px);box-shadow:0 6px #555}
+.desk:before{content:'';position:absolute;bottom:100%;width:55%;height:63%;border-radius:48% 48% 5px 5px;background:radial-gradient(circle at 31% 74%,black 0 6%,transparent 7%),radial-gradient(circle at 69% 74%,black 0 6%,transparent 7%),linear-gradient(#232323 43%,#ffc492 43%);border:3px solid #111}
+.desk:nth-child(2):before{border-radius:55% 55% 0 0;background:radial-gradient(circle at 31% 74%,black 0 6%,transparent 7%),radial-gradient(circle at 69% 74%,black 0 6%,transparent 7%),linear-gradient(#794635 45%,#f5af82 45%)}
+#final-art.cover .desk:before{transform:translateY(-8%)}
+#final-art.cover .desk{font-size:0;background:linear-gradient(#16804c 0 19%,transparent 19%),repeating-linear-gradient(#9db6a8 0 1px,transparent 1px 20%),repeating-linear-gradient(90deg,#cbd7d0 0 1px,white 1px 25%)}
+#final-art.cover .desk:after{content:'XLS';font:bold 12px monospace;color:#136039;background:#fff;padding:2px}
+@media(max-height:450px){#ending{gap:6px}#ending h2{font-size:16px}#quip{padding:3px}}
 </style>
 </head>
 <body>
@@ -1399,7 +1419,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
             <div style="font-size:11px;font-weight:700;opacity:0.9;">按住此处（PC 按住 Shift）抬头偷看老板</div>
           </div>
 
-          <div id="warning-frame"></div>
+          <div id="quip" hidden></div><div id="warning-frame"></div>
           <div id="sfx-left" class="sfx-callout">哒…哒…</div>
           <div id="sfx-right" class="sfx-callout">老板靠近！</div>
 
@@ -1510,7 +1530,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
       </section>
 
       <!-- 全局非阻塞特效层 -->
-      <div id="gold-flash"></div>
+      <div id="clutch" hidden></div><div id="gold-flash"></div>
       <div id="float-layer"></div>
       <div id="toast"></div>
 
@@ -1592,6 +1612,10 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
       </div>
 
       <!-- 摸鱼大师认证书（结算分享卡） -->
+      <div class="modal-backdrop" id="ending">
+        <small id="speaker">总经理办公室</small><div id="final-art"></div><h2 id="last-line" aria-live="polite"></h2>
+        <button id="skip" class="secondary-btn">跳过 · 查看绩效</button>
+      </div>
       <div id="cert-modal" class="modal-backdrop">
         <div class="modal-card">
           <div class="cert-paper">
@@ -1605,7 +1629,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
             <div id="report-meta"></div>
             <div id="cert-eval" class="cert-eval"></div>
           </div>
-          <div class="cert-btn-row">
+          <details id="records"><summary></summary><div></div></details><div class="cert-btn-row">
             <button id="download-cert-btn" class="secondary-btn" type="button">保存战绩图 (PNG)</button>
             <button id="copy-cert-btn" class="secondary-btn" type="button">复制战绩文案</button>
           </div>
@@ -1827,6 +1851,50 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
         ['怎么还在挑零食礼包？','给客户接待区补茶点','凑满减，还差一袋薯片','买点开会吃不响的'],
         ['上班看午睡枕，你困了？','在给员工休息室比价','我想试试能不能坐着睡','给键盘配个防口水垫']
       ].map(([q,...answers])=>({q:'老板：“'+q+'”',opts:answers.map((t,i)=>({t,ok:i===0}))}));
+      const newVideos=[
+        ['为什么每次刚点开视频，老板就来了？','评论区建议查查摄像头'],
+        ['午休五分钟，梦里已离职三次','醒来还在开周会'],
+        ['猫咪踩键盘写完了本周周报','领导说这次终于简洁了'],
+        ['在茶水间站多久才算团建？','带薪续杯实验'],
+        ['下班前一分钟收到“在吗”','本片含有惊悚画面'],
+        ['如何优雅地把明天的事留到后天','先建一个待办清单'],
+        ['老板发来六十秒语音，我回了个好','年度沟通效率奖'],
+        ['工位绿萝的年终述职','今年新增叶片比部门新增人手多'],
+        ['打工人如何实现每天八小时睡眠','晚上六小时，白天另算'],
+        ['周五的电梯为什么特别慢','所有人都在等同一班'],
+        ['会议提前结束，大家一时不知所措','有人提议再开个会讨论'],
+        ['仓鼠跑了一夜，里程计还是零','打工人看完沉默了']
+      ];
+      newVideos.forEach(([title,sub],i)=>LEVELS[0].cards.push({title,sub,tag:'# 工位推荐',meta:'为你推荐',l:['@工位观察员','@下班研究所','@茶水间放映室'][i%3],r:'♥ '+(i+2)+'.3w'}));
+      const goods=[
+        ['自动摇鼠标神器','帮展厅电脑循环演示','让我午睡时也在线','替我加班打卡'],
+        ['超大号保温杯','给会场备热水','少走几趟怕碰见您','装一下午奶茶'],
+        ['静音拖鞋','给来访客户备换鞋','溜出去没人听见','防止午睡时脚冷'],
+        ['桌面小圆镜','直播前整理仪容','看看您到哪儿了','练习假装微笑'],
+        ['折叠躺椅','值班室添置夜班用品','准备在工位过冬','下午躺着听例会'],
+        ['降噪耳机','剪客户采访的录音','屏蔽隔壁的催稿声','开会时追剧'],
+        ['迷你投影仪','出差给客户演示方案','在会议室放电影','投个下班倒计时'],
+        ['加厚遮光窗帘','会议室投影反光','午睡怕晒黑','隔壁楼能看到我玩游戏'],
+        ['便携小风扇','给直播设备散热','火锅有点烫','吹干刚洗的袜子'],
+        ['机械秒表','给产品路演计时','算您巡逻的间隔','数下班还差几秒'],
+        ['人体工学脚踏','给久坐同事改善坐姿','跷腿更方便','站起来像在领奖'],
+        ['超长充电线','会议桌离插座太远','去茶水间也能打游戏','给我的掌机续命']
+      ];
+      goods.forEach(([name,...opts],i)=>{
+        LEVELS[1].cards.push({title:name,tag:'工位好物',meta:'限时特价',sub:['同事刚刚拼单','加入购物车','今天下单明天到'][i%3],l:'包邮',r:'¥'+(12+i*7)+'.9'});
+        shoppingQuestions.push({q:'老板：“买'+name+'干什么？”',opts:opts.map((t,j)=>({t,ok:j===0}))});
+      });
+      function nextCard(){
+        if(!state.deck.length){
+          const deck=getLevel().cards.map((_,i)=>i);
+          for(let i=deck.length-1;i>0;i--){
+            const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];
+          }
+          if(deck.length>1&&deck[deck.length-1]===state.cardIdx)deck.reverse();
+          state.deck=deck;
+        }
+        state.cardIdx=state.deck.pop();
+      }
       const INTERROGATIONS = [
         { q: '老板：“Q4 复盘表你做完发我了吗？”', opts: [
           { t: '正在导出最终版，30秒内发您邮箱！', ok: true },
@@ -2151,7 +2219,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
           state.sanity = Math.min(100, state.sanity + 4.5);
           state.coins += earned;
           state.totalCoins += earned;
-          state.cardIdx++;
+          nextCard();
           setupSlackModeUI();
           el.slackCard.classList.remove('bump');
           void el.slackCard.offsetWidth;
@@ -2259,6 +2327,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
         sfx.whoosh();
         const toWork = state.mode === 'SLACKING';
 
+        if(!toWork)state.pendingMs=null;
         state.margin=toWork&&state.bossState==='WARNING'?state.bossTimer-getSwitchSec():null;
         if (toWork) clearAllQTE();
         state.mode = 'SWITCHING';
@@ -2277,16 +2346,19 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
         if(state.mode==='WORKING'&&state.margin!==null&&state.margin>=0&&state.margin<=0.35){
           state.combo++;
           state.maxCombo = Math.max(state.maxCombo, state.combo);
-          state.perfectDodges++;
-          state.levelPerfect++;
+          state.pendingMs=Math.max(1,Math.round(state.margin*1000));
           const bonus = getLevel().coins * 3;
           state.coins += bonus;
           state.totalCoins += bonus;
           state.sanity = Math.min(100, state.sanity + 16);
           sfx.perfect();
-          el.goldFlash.classList.add('active');
-          setTimeout(() => el.goldFlash.classList.remove('active'), 240);
-          spawnFloat(`⚡险过 ${Math.round(state.margin*1000)}ms · 🪙+${bonus}`, 'float-gold');
+          $('clutch').innerHTML='⚡ 极限切屏 · '+state.pendingMs+' ms<small>摸鱼币 ×3　+'+bonus+'</small>';
+          $('clutch').hidden=false;
+          if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+            el.goldFlash.classList.add('active');
+            slowUntil=performance.now()+220;
+          }
+          pulseUntil=performance.now()+980;
         }
 
         state.margin=null;
@@ -2309,6 +2381,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
         sfx.flush();
         clearAllQTE();
         el.switchOverlay.classList.remove('active');
+        state.pendingMs=null;
         state.mode = 'RESTROOM';
         state.restroomLeft = 4.5;
         state.restroomCd = state.levelIdx===4?15:25;
@@ -2363,7 +2436,27 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
       /* =======================================================================
          9. 老板与卷王巡逻 AI
          ======================================================================= */
+      const remarks={
+        '钟表派':['你这表，准点更新啊。','还有三分钟开会。','今天倒是挺准时。'],
+        '急性子':['快快快，进度呢？','刚才谁在笑？','报表发我，马上！'],
+        '慢性子':['别紧张，我等咖啡凉。','这页我慢慢看。','嗯……挺有意思。'],
+        '巡楼狂':['刚刚好像不是这页？','我再绕一圈。','我就随便看看。'],
+        '入门':['新来的，忙啥呢？','这个表挺复杂啊。','听说你很努力？'],
+        '走了':['有前途。','继续保持！','年底给你报个优秀。','这才是工作状态。']
+      };
+      let pulseUntil=0,slowUntil=0,quipUntil=0;
+      function resetEffects(){
+        pulseUntil=slowUntil=quipUntil=0;
+        $('quip').hidden=$('clutch').hidden=true;
+        el.goldFlash.classList.remove('active');
+      }
+      function talk(key){
+        if(state.bossSilentThisTurn||state.mode==='RESTROOM'||(key!=='走了'&&state.mode!=='WORKING'))return;
+        $('quip').textContent=pickReview('boss'+key,remarks[key]);
+        $('quip').hidden=false;quipUntil=performance.now()+1450;
+      }
       function setBossState(ns) {
+        $('quip').hidden=true;
         state.bossState = ns;
         const lv = getLevel();
         if (ns === 'SAFE') {
@@ -2408,6 +2501,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
             el.envPill.style.color = 'var(--ink)';
           }
         } else if (ns === 'DANGER') {
+          talk(manager.name||'入门');
           state.bossTimer = (lv.dangerMin + Math.random() * (lv.dangerMax - lv.dangerMin)) * (manager.stay || 1);
           el.warningFrame.classList.remove('active');
           el.sfxLeft.classList.remove('active');
@@ -2421,6 +2515,12 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
           el.bossEyeL.setAttribute('fill', '#FF5C00');
           el.bossEyeR.setAttribute('fill', '#FF5C00');
         } else if (ns === 'LEAVE') {
+          if(state.pendingMs!=null){
+            state.perfectDodges++; state.levelPerfect++;
+            state.bestMs=Math.min(state.bestMs,state.pendingMs);
+            state.pendingMs=null;
+          }
+          talk('走了');
           state.escapes++;
           state.levelEscapes++;
           if(state.levelIdx<2 && state.progress>=100){
@@ -2446,18 +2546,22 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
       let lastTs = 0;
       function loop(ts) {
         if (!lastTs) lastTs = ts;
+        if(ts>=slowUntil&&slowUntil){el.goldFlash.classList.remove('active');slowUntil=0}
+        if(ts>=pulseUntil&&pulseUntil){$('clutch').hidden=true;pulseUntil=0}
+        if(ts>=quipUntil&&quipUntil){$('quip').hidden=true;quipUntil=0}
         const dt = Math.min(0.1, (ts - lastTs) / 1000);
         lastTs = ts;
         if (state.running && !state.pausedForModal) {
-          update(dt, ts);
+          const speed=ts<slowUntil&&!state.iqActive?0.48:1;
+          update(dt*speed,ts,dt);
           renderHUD(ts);
         }
         requestAnimationFrame(loop);
       }
 
-      function update(dt, now) {
-        if(state.mode==='SLACKING'||state.mode==='RESTROOM')state.slackSeconds+=dt;
-        else state.workSeconds+=dt;
+      function update(dt, now, realDt=dt) {
+        if(state.mode==='SLACKING'||state.mode==='RESTROOM')state.slackSeconds+=realDt;
+        else state.workSeconds+=realDt;
         const lv = getLevel();
         if (state.restroomCd > 0) state.restroomCd = Math.max(0, state.restroomCd - dt);
         if (lv.hasNoise && state.noise > 0) state.noise = Math.max(0, state.noise - 18 * dt);
@@ -2721,6 +2825,9 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
         state.colState = 'IDLE';
         state.colTimer = 6.0;
         state.qteHits = 0;
+        state.deck=[];
+        if(getLevel().modeType==='CARD')nextCard();
+        state.pendingMs=null;
         state.levelEscapes=0;
         state.levelPerfect=0;
         if(state.levelIdx===4)state.restroomCd=Math.min(15,state.restroomCd);
@@ -2748,23 +2855,63 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
       }
 
       function onLevelClear() {
+        resetEffects();
         state.running = false;
         clearAllQTE();
         sfx.win();
         if (state.levelIdx >= LEVELS.length - 1) {
-          showCertificate(true);
+          playFinale();
         } else {
           openShop();
         }
       }
 
+      let finaleTimer=0;
+      function finishFinale(){
+        if(!$('ending').classList.contains('active'))return;
+        clearTimeout(finaleTimer);
+        $('ending').classList.remove('active');
+        showCertificate(true);
+      }
+      $('skip').onclick=finishFinale;
+      function playFinale(){
+        const art=$('final-art'),line=$('last-line');
+        $('ending').classList.add('active');
+        $('speaker').textContent='总经理办公室';
+        art.className='';
+        const portrait=el.bossGroup.cloneNode(true);
+        portrait.removeAttribute('id');portrait.classList.add("final-boss");
+        portrait.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));
+        portrait.setAttribute('transform','translate(0 0)');
+        art.innerHTML='<svg viewBox="-70 -58 140 115"></svg>';
+        art.firstChild.append(portrait);
+        const frames=[
+          [1500,'「最近你的表现，我都看在眼里。」'],
+          [1500,'「每次我来，你都在认真工作。」'],
+          [1600,'「公司决定，正式任命你为副总！」'],
+          [900,'上任第一天，你走进办公室。'],
+          [2000,'原来，他们也在摸鱼。']
+        ];
+        function frame(i){
+          if(i===frames.length)return finishFinale();
+          line.textContent=frames[i][1];
+          if(i===2)sfx.win();
+          if(i===3){
+            $('speaker').textContent='副总视角 · 第一次巡视';
+            art.innerHTML=['🎮','🛍️','🐟'].map(icon=>'<div class="desk">'+icon+'</div>').join('');
+          }
+          if(i===4){art.classList.add('cover');sfx.whoosh()}
+          finaleTimer=setTimeout(()=>frame(i+1),frames[i][0]);
+        }
+        frame(0);
+      }
       const perks=['','独立工位 · 操作噪音降低 15%','弹性离岗 · 解锁「带薪拉屎」，免疫巡视 4.5 秒','管理层信任 · 巡视时发呆，怀疑增长减慢 20%','自由考勤 · 离岗冷却从 25 秒缩短至 15 秒'];
       function openShop() {
         el.shopSubtitle.textContent = getLevel().rank+' · 本关完成';
         const bonus=Math.min(3,state.levelPerfect)*10;
         state.coins+=bonus;
         state.totalCoins+=bonus;
-        $('promotion').textContent=`躲过巡视 ${state.levelEscapes} 次 · 极限切屏 ${state.levelPerfect} 次 · 奖金 +${bonus} 币`;
+        $('promotion').textContent=`躲过巡视 ${state.levelEscapes} 次 · 极限逃脱 ${state.levelPerfect} 次 · 奖金 +${bonus} 币`;
         el.shopModal.querySelector('.modal-card').scrollTop=0;
         el.shopCoins.textContent = `🪙 ${state.coins}`;
         el.shopList.innerHTML = '';
@@ -2809,6 +2956,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
       let lastCertData = {};
 
       function triggerGameOver(reason) {
+        resetEffects();
         state.running = false;
         clearAllQTE();
         el.iqModal.classList.remove('active');
@@ -2863,6 +3011,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
         const stamp=win?'摸鱼大师':'人事已阅';
         const meta=getLevel().rank+' · 累计 '+state.totalCoins+' 枚摸鱼币';
         lastCertData={heading:'我靠摸鱼当副总 · 年度绩效报告',stamp,persona,comment,stats,meta,reason:reason||'五关全通，荣获摸鱼大师称号！'};
+        updateRecords(grade,efficiency,slack);
         el.certHeading.textContent=lastCertData.heading;
         el.certStamp.innerHTML=stamp.slice(0,2)+'<br>'+stamp.slice(2);
         $('personality').textContent='职场人格：'+persona;
@@ -2873,20 +3022,37 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
         el.certModal.classList.add('active');
       }
 
+      let sessionRecords={};
+      function updateRecords(grade,eff,slack){
+        const key='slackoff.best.1',grades=['D','C','B','A','A+','S','S+'];
+        let old=sessionRecords;
+        try{old=JSON.parse(localStorage.getItem(key))||old}catch{}
+        const rec={grade:Math.max(old.grade??-1,grades.indexOf(grade)),eff:Math.max(old.eff||0,eff),ms:Math.min(old.ms||Infinity,state.bestMs),count:Math.max(old.count||0,state.escapes),total:(old.total||0)+slack};
+        const fresh=rec.grade>(old.grade??-1)||rec.eff>(old.eff||0)||rec.ms<(old.ms||Infinity)||rec.count>(old.count||0);
+        sessionRecords=rec;
+        let label='本机纪录';
+        try{localStorage.setItem(key,JSON.stringify(rec))}catch{label='本次浏览纪录'}
+        $('records').open=false;
+        $('records').querySelector('summary').textContent=(fresh?'🏆 新纪录！ ':'')+label+' · 展开查看';
+        $('records').querySelector('div').textContent=[
+          '最高绩效 '+grades[rec.grade]+'　最高摸鱼效率 '+rec.eff.toFixed(1)+'%',
+          '最险逃脱 '+(isFinite(rec.ms)?rec.ms+' 毫秒':'暂无')+'　单局最多躲过 '+rec.count+' 次',
+          '累计带薪摸鱼 '+Math.floor(rec.total/60)+' 分 '+Math.floor(rec.total%60)+' 秒'].join('\n');
+      }
       function downloadCertPNG() {
         const d = lastCertData;
         const canvas = document.createElement('canvas');
         canvas.width = 640;
-        canvas.height = 720;
+        canvas.height = 896;
         const ctx = canvas.getContext('2d');
 
         ctx.fillStyle = '#F5F4EF';
-        ctx.fillRect(0, 0, 640, 720);
+        ctx.fillRect(0, 0, 640, 896);
         ctx.fillStyle = '#FFFFFF';
-        ctx.fillRect(22, 22, 596, 676);
+        ctx.fillRect(22, 22, 596, 852);
         ctx.strokeStyle = '#111111';
         ctx.lineWidth = 6;
-        ctx.strokeRect(22, 22, 596, 676);
+        ctx.strokeRect(22, 22, 596, 852);
 
         ctx.fillStyle = '#666660';
         ctx.font = 'bold 14px sans-serif';
@@ -2960,6 +3126,14 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
         ctx.fillText(d.stamp.slice(2), 0, 18);
         ctx.restore();
 
+        const matrix='111111100101000011011001001111111100000100100100101001110001000001101110101011101110001110001011101101110101010000101010010101011101101110101000111110011011101011101100000101100000001100010101000001111111101010101010101010101111111000000001101000010001101000000000101111100101111011000010101111100010101011000011010010111001101101000001101101011111101000000010110010100001110110100100111010011101100010110101001011111010110111011100110001100100100111101001000011100011101010111110101010111101110010101011110001100100111011011100011000111101000101001010010110001111111001111000011110001001101101000001111010100111001100000110100011110010100001010000111011111101100011101011011100110011110111000111010010100000110111101001001001100111110001111000000100010011010101100010011000010001111010100111100100101001100001011011111110010000000001011111011110000100010101111111100110100101001111101010110100000101101110011111111100011110101110101110100010000010111111010101110101111100100111010110011011101110101101111111101011001101000100000100110000100001100001011100111111101111011101100011111101010';
+        ctx.fillStyle='#111';
+        for(let i=0;i<matrix.length;i++)if(matrix[i]==='1')ctx.fillRect(64+i%33*4,706+Math.floor(i/33)*4,4,4);
+        ctx.font='900 24px sans-serif';
+        ctx.fillText('扫码参加下一年度绩效考核',230,764);
+        ctx.font='bold 17px sans-serif';
+        ctx.fillStyle='#004ea2';
+        ctx.fillText('人力资源部 · 我靠摸鱼当副总',230,800);
         const link = document.createElement('a');
         link.download = '我靠摸鱼当副总 · 年度绩效报告.png';
         link.href = canvas.toDataURL('image/png');
@@ -3011,6 +3185,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
         state.totalCoins = 0;
         state.combo = 0;
         state.maxCombo = 0;
+        state.bestMs=Infinity;
         state.perfectDodges = 0;
         state.restroomCd = 0;
         state.upgrades = { ssd: 0, mirror: 0, film: 0, keyboard: 0, pad: 0 };
