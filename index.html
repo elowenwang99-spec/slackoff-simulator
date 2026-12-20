@@ -1701,10 +1701,10 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
           lv: 2, rank: 'Lv.2 带薪拉屎专员', app: '逛购物软件', modeType: 'CARD',
           safeMin: 3.2, safeMax: 5.0, warnBase: 1.55, dangerMin: 2.2, dangerMax: 3.2,
           gain: 4.8, coins: 18, sanityDrain: 7.0, susRate: 40,
-          hasNoise: true, colleague: false, fakeout: 0, interrogate: false, fog: false, silentBoss: 0,
+          hasNoise: true, colleague: false, fakeout: 0, interrogate: true, fog: false, silentBoss: 0,
           intel: [
             { tag: '新增机制', cls: 'red', title: '🔊 工位动静（噪音槽）', desc: '顶部新增【工位动静】槽！短时间内疯狂连点会让动静飙升，满 100% 会直接惊动老板提前巡逻。控制手速节奏，噪音就会快速回落。' },
-            { tag: '本关玩法', cls: 'orange', title: '🛍️ 逛购物软件', desc: '在控制动静的前提下优雅比价凑单，攒够摸鱼币去黑市买「降噪静音垫」！' }
+            { tag: '本关玩法', cls: 'orange', title: '🛍️ 购物被瞄到，怎么解释？', desc: '首次巡视切回表格后，老板会追问刚看的商品。4 秒内选最合理的办公用途（点击或按数字键），答完继续敲字。答错或超时怀疑 +45%。' }
           ],
           cards: [
             { tag: '限时秒杀', meta: '已加购', title: '9.9元办公室防窥膜：侧看全黑，正看也护眼', sub: '控制点击节奏，别让鼠标声太大', l: '月销 10万+', r: '¥9.9' },
@@ -1758,6 +1758,11 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
         { id: 'pad', name: '降噪静音垫', max: 3, costs: [45, 100, 185], desc: '降低操作产生的工位动静（噪音）增速' }
       ];
 
+      const shoppingQuestions=[
+        ['刚才那张防窥膜，给谁买的？','给财务屏幕做隐私防护','挡住隔壁同事的视线','防您从后面看我屏幕'],
+        ['怎么还在挑零食礼包？','给客户接待区补茶点','凑满减，还差一袋薯片','买点开会吃不响的'],
+        ['上班看午睡枕，你困了？','在给员工休息室比价','我想试试能不能坐着睡','给键盘配个防口水垫']
+      ].map(([q,...answers])=>({q:'老板：“'+q+'”',opts:answers.map((t,i)=>({t,ok:i===0}))}));
       const INTERROGATIONS = [
         { q: '老板：“Q4 复盘表你做完发我了吗？”', opts: [
           { t: '正在导出最终版，30秒内发您邮箱！', ok: true },
@@ -2075,6 +2080,10 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
         const lv = getLevel();
 
         if (lv.modeType === 'CARD') {
+          if(lv.lv===2&&!state.shoppingAsked&&state.progress>=48){
+            el.slackHint.textContent='先应对老板提问 · 看到预警就切回表格';
+            return;
+          }
           if(lv.lv===1&&!state.survived&&state.progress>=48){
             el.slackHint.textContent='先躲过一次巡视 · 老板靠近时按老板键';
             return;
@@ -2086,9 +2095,11 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
           state.sanity = Math.min(100, state.sanity + 4.5);
           state.coins += earned;
           state.totalCoins += earned;
+          if(lv.lv===2&&!state.shoppingAsked&&state.progress>47.9)state.progress=48;
           state.cardIdx++;
           setupSlackModeUI();
           if(lv.lv===1&&!state.survived&&state.progress===48)el.slackHint.textContent='先躲过一次巡视 · 老板靠近时按老板键';
+          if(lv.lv===2&&!state.shoppingAsked&&state.progress===48)el.slackHint.textContent='先应对老板提问 · 看到预警就切回表格';
           el.slackCard.classList.remove('bump');
           void el.slackCard.offsetWidth;
           el.slackCard.classList.add('bump');
@@ -2248,9 +2259,11 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
 
       function triggerInterrogation() {
         state.iqActive = true;
+        state.iqMax=state.levelIdx===1?4:1.8;
+        el.iqBarFill.style.width='100%';
         state.iqTimer = state.iqMax;
-        const item = INTERROGATIONS[Math.floor(Math.random() * INTERROGATIONS.length)];
-        el.iqQuestion.textContent = item.q;
+        const item = state.levelIdx===1 ? shoppingQuestions[state.cardIdx%shoppingQuestions.length] : INTERROGATIONS[Math.floor(Math.random() * INTERROGATIONS.length)];
+        el.iqQuestion.textContent = state.levelIdx===1?'【4 秒】'+item.q:item.q;
         el.iqOptions.innerHTML = '';
 
         const shuffled = [...item.opts].sort(() => Math.random() - 0.5);
@@ -2266,6 +2279,12 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
       }
 
       function resolveInterrogation(isCorrect) {
+        if(!state.iqActive)return;
+        if(state.levelIdx===1){
+          state.shoppingAsked=true;
+          state.lastWorkMs=performance.now()-150;
+          showToast((isCorrect?'老板点了点头，怀疑 −25%':state.iqTimer<=0?'回答超时，怀疑 +45%':'老板皱了皱眉，怀疑 +45%')+' · 继续敲字');
+        }
         state.iqActive = false;
         el.iqModal.classList.remove('active');
         if (isCorrect) {
@@ -2466,9 +2485,9 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
           }
           if (state.mode === 'WORKING') {
             // Lv.3+ 概率触发突发拷问
-            if (lv.interrogate && !state.bossInterrogatedThisTurn && state.bossTimer < 1.8) {
+            if (lv.interrogate && !state.bossInterrogatedThisTurn && (lv.lv===2 || state.bossTimer < 1.8)) {
               state.bossInterrogatedThisTurn = true;
-              if (Math.random() < 0.50) {
+              if (lv.lv===2 ? !state.shoppingAsked : Math.random() < 0.50) {
                 triggerInterrogation();
                 return;
               }
@@ -2632,6 +2651,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
         state.colState = 'IDLE';
         state.colTimer = 6.0;
         state.qteHits = 0;
+        state.shoppingAsked=false;
         state.survived=false;
         state.margin=null;
         state.qteSpawnTimer = 0.8;
