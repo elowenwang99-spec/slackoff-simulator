@@ -1465,6 +1465,10 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
               3. <strong>黑市成长：</strong>每关结束用摸鱼币买外设，迎接更离谱的高级关卡。
             </div>
           </div>
+          <div style="display:flex;align-items:center;justify-content:center;gap:10px;font-size:13px;font-weight:800;flex-wrap:wrap">
+            <span>🔊 开启声音，使用体验更佳</span>
+            <button type="button" id="listen" style="background:var(--gold);border:var(--border-sm);box-shadow:var(--shadow-sm);border-radius:7px;padding:7px 12px;color:#111;font-weight:900">试听</button>
+          </div>
           <button id="start-btn" class="primary-btn" type="button">开始摸鱼</button>
         </div>
       </div>
@@ -1563,19 +1567,21 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
         }
         unlock() {
           try {
-            if (!this.ctx) {
+            if (!this.ctx || this.ctx.state === "closed") {
               const AC = window.AudioContext || window.webkitAudioContext;
               if (AC) this.ctx = new AC();
             }
-            if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+            if (this.ctx && ['suspended','interrupted'].includes(this.ctx.state)) {
+              this.ctx.resume().catch(()=>{});
+            }
           } catch (e) {}
         }
-        tone(f1, f2, type, dur, vol) {
+        tone(f1, f2, type, dur, vol, delay=0) {
           if (this.muted) return;
           try {
             this.unlock();
             if (!this.ctx) return;
-            const now = this.ctx.currentTime;
+            const now = this.ctx.currentTime + delay;
             const osc = this.ctx.createOscillator();
             const gain = this.ctx.createGain();
             osc.type = type || 'triangle';
@@ -1589,10 +1595,16 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
             osc.stop(now + dur);
           } catch (e) {}
         }
-        tap() { this.tone(540, 760, 'triangle', 0.055, 0.08); }
+        hello() {
+          [523,659,784].forEach((f,i)=>this.tone(f,f,'triangle',0.29,0.23,i*0.105));
+        }
+        tap() {
+          const f=[523,587,659,784,880][Math.min(4,Math.floor(state.progress/20))];
+          this.tone(f,f*1.25,'triangle',0.115,0.16);
+        }
         type() { this.tone(260 + Math.random() * 140, 120, 'square', 0.035, 0.05); }
         whoosh() { this.tone(360, 150, 'sine', 0.11, 0.1); }
-        step() { this.tone(145, 65, 'triangle', 0.09, 0.14); }
+        step() { this.tone(175, 80, 'triangle', 0.14, 0.18); this.tone(680, 290, 'triangle', 0.065, 0.13, 0.035); }
         bad() { this.tone(180, 90, 'sawtooth', 0.18, 0.12); }
         perfect() {
           this.tone(660, 880, 'triangle', 0.09, 0.12);
@@ -2529,6 +2541,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
       }
 
       function startLevel() {
+        sfx.whoosh();
         el.intelModal.classList.remove('active');
         clearAllQTE();
         state.running = true;
@@ -2764,7 +2777,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
       }
 
       function startNewRun() {
-        sfx.unlock();
+        sfx.hello();
         state.coins = 0;
         state.totalCoins = 0;
         state.combo = 0;
@@ -2778,6 +2791,18 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
       /* =======================================================================
          13. 双端事件绑定与调参控制
          ======================================================================= */
+      $('listen').onclick=()=>{
+        sfx.hello();
+        setTimeout(()=>{
+          if(!sfx.ctx || sfx.ctx.state!=='running') showToast('音频未启动，请用系统浏览器打开后重试');
+        },650);
+      };
+      function recoverAudio(){
+        if(!sfx.muted && sfx.ctx && sfx.ctx.state!=='running') sfx.unlock();
+      }
+      document.addEventListener('touchend',recoverAudio,{capture:true,passive:true});
+      document.addEventListener('click',recoverAudio,true);
+      document.addEventListener('visibilitychange',()=>{if(!document.hidden) recoverAudio()});
       el.startBtn.addEventListener('click', startNewRun);
       el.restartBtn.addEventListener('click', startNewRun);
       el.intelConfirmBtn.addEventListener('click', startLevel);
@@ -2797,6 +2822,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
       // 音效与调参面板
       el.muteBtn.addEventListener('click', () => {
         sfx.muted = !sfx.muted;
+        if(!sfx.muted) sfx.hello();
         el.muteBtn.textContent = sfx.muted ? '🔇' : '🔊';
       });
 
