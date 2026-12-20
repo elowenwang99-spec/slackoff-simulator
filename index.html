@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>摸鱼大师：职场逆袭</title>
+  <title>我靠摸鱼当副总</title>
   <style>
     /* =========================================================================
        1. 新粗野主义高对比度扁平设计变量
@@ -1251,6 +1251,36 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
 #personality{font-weight:900;color:var(--blue);font-size:16px}
 #cert-eval{white-space:pre-line}
 #report-meta{font-size:12px;font-weight:700}
+
+#start-modal .modal-title{font-size:clamp(23px,5vw,30px);letter-spacing:1px}
+.intro-copy{font-size:14px;line-height:1.55;font-weight:600}
+.intro-copy p{margin:0 0 5px}
+.intro-copy strong{display:inline-block;background:linear-gradient(transparent 60%,#ffce58 60%)}
+.hr{border-left-color:var(--red);line-height:1.7}
+.hr strong{display:block;color:#b52218;font-size:1.12em;margin-bottom:4px}
+#sound-status:empty{display:none}
+@media(max-height:700px),(max-width:400px){
+#start-modal .modal-card{padding:12px;gap:9px;max-height:98%}
+.intro-copy,.hr{font-size:12.5px}
+.hr{padding:7px 8px}
+}
+#boss-group{--coat:#334864;--tie:#ffb800}
+#boss-group[data-kind="钟表派"]{--coat:#164b83}
+#boss-group[data-kind="急性子"]{--coat:#732f3c;--tie:#ff3826}
+#boss-group[data-kind="慢性子"]{--coat:#227464;--tie:#fd9849}
+#boss-group[data-kind="巡楼狂"]{--coat:#584694;--tie:#63e2de}
+.look{display:none}
+[data-kind="钟表派"] .watch,[data-kind="急性子"] .rush,[data-kind="慢性子"] .coffee,[data-kind="巡楼狂"] .patrol{display:inline}
+@media(prefers-reduced-motion:no-preference){
+.watch{animation:raise 2.5s infinite;transform-origin:-25px 17px}
+.coffee{animation:sip 3.6s infinite}
+[data-kind="急性子"] .boss-face{animation:bob .33s infinite alternate}
+[data-kind="巡楼狂"] .boss-face{animation:scan 2s infinite alternate}
+}
+@keyframes raise{0%,65%,100%{transform:rotate(24deg)}75%,90%{transform:rotate(-12deg)}}
+@keyframes sip{0%,55%,100%{transform:translate(0,0)}70%,87%{transform:translate(9px,-13px)}}
+@keyframes bob{to{transform:translateY(3px)}}
+@keyframes scan{0%,25%{transform:translateX(-6px) rotate(-6deg)}75%,100%{transform:translateX(6px) rotate(6deg)}}
 </style>
 </head>
 <body>
@@ -1318,11 +1348,36 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
 
             <!-- 老板剪影 -->
             <g id="boss-group" transform="translate(200, 94) scale(0.42)">
-              <rect x="-26" y="10" width="52" height="64" rx="8" fill="#111111" />
-              <polygon points="-8,14 8,14 4,48 0,56 -4,48" fill="#E52521" />
-              <circle cx="0" cy="-14" r="22" fill="#111111" />
-              <circle id="boss-eye-l" cx="-8" cy="-16" r="4" fill="#FFFFFF" />
-              <circle id="boss-eye-r" cx="8" cy="-16" r="4" fill="#FFFFFF" />
+              <g stroke="#111" stroke-width="3" stroke-linejoin="round">
+                <path fill="var(--coat)" d="M-33 70L-30 18Q-29 6-10 5H10Q29 6 30 18L33 70Z"/>
+                <path fill="white" d="M-15 7L0 44 15 7Z"/>
+                <path fill="var(--tie)" stroke-width="2" d="M-6 10H6L3 17 6 33 0 43-6 33-3 17Z"/>
+                <path d="M-19 10L-23 21-15 22-18 28 0 46 18 28 15 22 23 21 19 10" fill="none"/>
+                <g class="boss-face">
+                  <rect x="-23" y="-37" width="46" height="46" rx="17" fill="#ffc68d"/>
+                  <path fill="#222" d="M-23-12Q-32-43-12-41Q1-49 25-40L21-34Q29-27 22-13L16-26Q2-21-13-29L-19-12Z"/>
+                  <g fill="#fff" stroke-width="2.5">
+                    <rect id="boss-eye-l" x="-19" y="-21" width="17" height="13" rx="4"/>
+                    <rect id="boss-eye-r" x="2" y="-21" width="17" height="13" rx="4"/>
+                  </g>
+                  <path d="M-2-16H2M-10-17V-12M10-17V-12M-6 0Q0-3 6 0" fill="none"/>
+                  <g class="look rush"><path d="M-21-24L-3-18M21-24L3-18" stroke-width="5"/><path d="M29-37l6 3 3-6M27-31l5 2-3 6" stroke="#dc241d" fill="none"/></g>
+                  <g class="look patrol"><path fill="var(--coat)" d="M-25-32L-27-45 0-51 27-45 25-32Z"/><path d="M-26-32H26L16-26H-16Z"/><circle cy="-40" r="4" fill="#ffbf00" stroke-width="1"/></g>
+                  <path class="look coffee" d="M0-5Q-5-5-12 2Q-3 3 0 0Q3 3 12 2Q5-5 0-5" fill="#52361e"/>
+                </g>
+                <g class="look watch">
+                  <path d="M-26 19L-23 32-4 21" stroke="#111" stroke-width="16" fill="none"/>
+                  <path d="M-26 19L-23 32-4 21" stroke="var(--coat)" stroke-width="11" fill="none"/>
+                  <circle cx="-4" cy="21" r="6" fill="#ffc68d"/>
+                  <circle cx="-15" cy="27" r="8" fill="#ffce43"/><path d="M-15 22V27L-11 29" fill="none" stroke-width="2"/>
+                </g>
+                <g class="look coffee">
+                  <path d="M-37 19Q-49 17-44 27L-37 29" fill="none"/>
+                  <path d="M-39 14H-17L-20 33H-36Z" fill="#fff"/>
+                  <path d="M-33 9q-4-4 0-9M-25 9q-4-4 0-9" stroke="#fff" fill="none"/>
+                  <circle cx="-21" cy="30" r="6" fill="#ffc68d"/>
+                </g>
+              </g>
             </g>
 
             <!-- 卷王同事（Lv.3+ 从右侧探头） -->
@@ -1462,17 +1517,18 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
       <!-- 开局欢迎弹窗 -->
       <div id="start-modal" class="modal-backdrop active">
         <div class="modal-card">
-          <div class="modal-title">摸鱼大师：职场逆袭</div>
-          <div class="worldview-box">
-            在这个反常识的职场世界里，努力工作没有回报——唯有在老板眼皮底下摸鱼才能赚取<strong>「摸鱼币」</strong>、升级黑市外设、一路晋升成为传说中的<strong>【摸鱼大师】</strong>！
+          <div class="modal-title">我靠摸鱼当副总</div>
+          <div class="intro-copy">
+            <p>在这家公司，努力工作只会消耗精神，<strong>成功摸鱼才能获得晋升。</strong></p>
+            <p>躲过老板的巡视，回答突如其来的灵魂拷问，解锁带薪摸鱼特权。</p>
+            <p>从实习生一路混到公司副总。</p>
+            <p>最终，用最少的工作时间，获得最高的年度绩效。</p>
           </div>
-          <div class="intel-card">
-            <span class="intel-tag orange">核心玩法</span>
-            <div class="intel-desc">
-              1. <strong>摸鱼晋升：</strong>完成本关摸鱼玩法涨满进度，同时维持精神值不归零。<br />
-              2. <strong>极限切屏：</strong>老板靠近时按【老板键】切回表格并敲字伪装；到达前最后 0.35 秒内完成切屏触发 <strong>3倍金币暴击</strong>！<br />
-              3. <strong>黑市成长：</strong>每关结束用摸鱼币买外设，迎接更离谱的高级关卡。
-            </div>
+          <div class="worldview-box hr"><strong>公司最新绩效考核制度</strong>
+            即日起，摸鱼时长正式纳入年度绩效考核。<br>
+            工作时间过长，将影响个人晋升。<br>
+            请各位员工合理安排摸鱼时间。
+            <div style="text-align:right;font-weight:800">—— 人力资源部</div>
           </div>
           <div style="display:flex;align-items:center;justify-content:center;gap:10px;font-size:13px;font-weight:800;flex-wrap:wrap">
             <span>🔊 开启声音，使用体验更佳</span>
@@ -1480,7 +1536,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
             <button id="audio-mode" style="background:white;color:#111;border:2px solid;border-radius:7px;padding:7px;font-weight:800">切换音频</button>
             <small id="sound-status" role="status" style="width:100%;text-align:center;color:#484848"></small>
           </div>
-          <button id="start-btn" class="primary-btn" type="button">开始摸鱼</button>
+          <button id="start-btn" class="primary-btn" type="button">已阅，开始上班</button>
         </div>
       </div>
 
@@ -1696,7 +1752,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
           gain: 4, coins: 3, sanityDrain: 5.5, susRate: 34,
           hasNoise: false, colleague: false, fakeout: 0, interrogate: false, fog: false, silentBoss: 0,
           intel: [
-            { tag: '本关玩法', cls: 'orange', title: '📱 刷短视频入门', desc: '点击刷视频。进度到 48% 后，先躲过一次巡视。老板靠近时按【老板键】，连续点表格假装敲字。等他离开再切回来，刷满 100% 晋升。' }
+            { tag: '本关玩法', cls: 'orange', title: '📱 刷短视频入门', desc: '点击刷视频，工作太久精神归零会失败。进度到 48% 后，先躲过一次巡视。老板靠近时按【老板键】，连续点表格假装敲字。等他离开再切回来，刷满 100% 晋升。' }
           ],
           cards: [
             { tag: '# 职场日常', meta: '1.2w赞', title: '如何用一张空白表格在工位优雅坐满八小时', sub: '点击屏幕刷下一条视频', l: '@摸鱼观察员', r: '♥ 1.2w' },
@@ -2366,7 +2422,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
           el.envPill.textContent = '危险 · 老板就在身后';
           el.envPill.style.backgroundColor = 'var(--ink)';
           el.envPill.style.color = 'var(--white)';
-          el.bossGroup.setAttribute('transform', 'translate(200, 118) scale(1.18)');
+          el.bossGroup.setAttribute('transform', 'translate(200, 106) scale(1.18)');
           el.bossEyeL.setAttribute('fill', '#FF5C00');
           el.bossEyeR.setAttribute('fill', '#FF5C00');
         } else if (ns === 'LEAVE') {
@@ -2629,6 +2685,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
           }
         }
         manager=idx===0?{}:roster[idx-1];
+        el.bossGroup.dataset.kind=manager.name||'入门';
         state.levelIdx = idx;
         el.skillBtn.classList.toggle('unlocked',idx>=2);
         el.startModal.classList.remove('active');
@@ -2775,7 +2832,7 @@ ${bonus?'晋升奖金 +'+bonus+' 枚摸鱼币':'每次极限逃脱奖励 10 币�
         const stats=[['实际工作时间',work.toFixed(1)+' 秒'],['带薪摸鱼时间',slack.toFixed(1)+' 秒'],['成功欺骗老板',state.escapes+' 次'],['极限逃脱',state.perfectDodges+' 次'],['摸鱼效率',efficiency.toFixed(1)+'%'],['年度绩效',grade]];
         const stamp=win?'摸鱼大师':'人事已阅';
         const meta=getLevel().rank+' · 累计 '+state.totalCoins+' 枚摸鱼币';
-        lastCertData={heading:'摸鱼大师年度绩效报告',stamp,persona,comment,stats,meta,reason:reason||'五关全通，荣获摸鱼大师称号！'};
+        lastCertData={heading:'我靠摸鱼当副总 · 年度绩效报告',stamp,persona,comment,stats,meta,reason:reason||'五关全通，荣获摸鱼大师称号！'};
         el.certHeading.textContent=lastCertData.heading;
         el.certStamp.innerHTML=stamp.slice(0,2)+'<br>'+stamp.slice(2);
         $('personality').textContent='职场人格：'+persona;
@@ -2874,7 +2931,7 @@ ${bonus?'晋升奖金 +'+bonus+' 枚摸鱼币':'每次极限逃脱奖励 10 币�
         ctx.restore();
 
         const link = document.createElement('a');
-        link.download = '摸鱼大师年度绩效报告.png';
+        link.download = '我靠摸鱼当副总 · 年度绩效报告.png';
         link.href = canvas.toDataURL('image/png');
         link.click();
         showToast('战绩图已保存！');
