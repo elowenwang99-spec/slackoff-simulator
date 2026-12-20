@@ -235,7 +235,7 @@
       pointer-events: none;
     }
 
-    /* Lv.5 眼罩迷雾层（强制 pointer-events: none） */
+    /* 第5关 眼罩迷雾层（强制 pointer-events: none） */
     #fog-overlay {
       position: absolute;
       inset: 0;
@@ -413,7 +413,7 @@
       border-radius: 6px;
     }
 
-    /* 通用内容卡片（Lv.1、Lv.2、Lv.5） */
+    /* 通用内容卡片（第1关、第2关、第5关） */
     #slack-card {
       flex: 1;
       margin: 8px 0;
@@ -481,7 +481,7 @@
       font-weight: 800;
     }
 
-    /* Lv.3 炒股精准卡点小游戏 */
+    /* 第3关 炒股精准卡点小挑战 */
     #stock-game {
       flex: 1;
       margin: 8px 0;
@@ -575,7 +575,7 @@
 
     .k-bar.down { background-color: var(--green); }
 
-    /* Lv.4 3A 游戏 QTE 竞技场 */
+    /* 第4关 3A 挑战 竞技场 */
     #qte-arena {
       position: relative;
       flex: 1;
@@ -719,7 +719,7 @@
       color: var(--blue);
     }
 
-    /* 4.3 切屏硬直 / 带薪拉屎 局部遮罩（pointer-events: none） */
+    /* 4.3 切屏硬直 / 带薪上厕所 局部遮罩（pointer-events: none） */
     #switch-overlay, #restroom-overlay {
       position: absolute;
       inset: 0;
@@ -1049,7 +1049,7 @@
       cursor: not-allowed;
     }
 
-    /* 突发拷问弹窗（Lv.3+） */
+    /* 突发拷问弹窗（第3关+） */
     .iq-bar-track {
       width: 100%;
       height: 10px;
@@ -1307,7 +1307,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
 <body>
   <div id="workspace-layout">
     <!-- ===================================================================
-         主游戏视口（自适应全屏）
+         主挑战视口（自适应全屏）
          =================================================================== -->
     <div id="app-shell">
       <!-- 顶部 35%：环境监控区 -->
@@ -1401,7 +1401,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
               </g>
             </g>
 
-            <!-- 卷王同事（Lv.3+ 从右侧探头） -->
+            <!-- 卷王同事（第3关+ 从右侧探头） -->
             <g id="colleague-group" transform="translate(460, 114)">
               <rect x="-22" y="12" width="44" height="54" rx="6" fill="#004EA2" stroke="#111111" stroke-width="2.5" />
               <circle cx="0" cy="-10" r="19" fill="#F5F4EF" stroke="#111111" stroke-width="2.5" />
@@ -1414,10 +1414,10 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
             <rect x="0" y="150" width="400" height="30" fill="#8A98A6" stroke="#111111" stroke-width="2.5" />
           </svg></svg>
 
-          <!-- Lv.5 眼罩迷雾 -->
+          <!-- 第5关 眼罩迷雾 -->
           <div id="fog-overlay">
             <div style="font-size:15px;font-weight:900;">😴 眼罩遮蔽视野中</div>
-            <div style="font-size:11px;font-weight:700;opacity:0.9;">按住此处（PC 按住 Shift）抬头偷看老板</div>
+            <div style="font-size:11px;font-weight:700;opacity:0.9;">按住此处（电脑按住 Shift）抬头偷看老板</div>
           </div>
 
           <div id="quip" hidden></div><div id="warning-frame"></div>
@@ -1446,7 +1446,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
               <span id="slack-mult-badge" class="mult-pill">连击 x1.0</span>
             </div>
 
-            <!-- 通用摸鱼卡片（Lv.1 / Lv.2 / Lv.5） -->
+            <!-- 通用摸鱼卡片（第1关 / 第2关 / 第5关） -->
             <div id="slack-card">
               <div class="card-header-row">
                 <span id="card-tag" class="card-tag"># 职场摸鱼</span>
@@ -1462,7 +1462,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
               </div>
             </div>
 
-            <!-- Lv.3 炒股精准卡点小游戏 -->
+            <!-- 第3关 炒股精准卡点小挑战 -->
             <div id="stock-game">
               <div class="stock-header">
                 <span>📈 摸鱼科技 (600888)</span>
@@ -1479,7 +1479,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
               </div>
             </div>
 
-            <!-- Lv.4 3A 游戏 QTE 竞技场 -->
+            <!-- 第4关 3A 挑战 竞技场 -->
             <div id="qte-arena">
               <div class="qte-hud">
                 <span>BOSS战 · 极速连招</span>
@@ -1488,18 +1488,18 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
               <div id="qte-layer" style="position:absolute;inset:0;"></div>
             </div>
 
-            <div id="slack-hint" class="slack-hint">点击屏幕摸鱼（PC 按 J / K / ↑ / ↓）</div>
+            <div id="slack-hint" class="slack-hint">点击屏幕摸鱼（电脑按 J / K / ↑ / ↓）</div>
           </div>
 
           <!-- 伪装工作视图（假 Excel） -->
           <div id="work-view">
             <div class="excel-top">
-              <span>Q4业绩复盘报表_最终版.xlsx</span>
+              <span>第四季度业绩复盘报表</span>
               <span id="work-state-badge" class="work-badge">发呆中</span>
             </div>
             <div id="excel-formula" class="excel-formula">fx =SUM(A1:C5) * 1.15</div>
             <div id="excel-grid" class="excel-grid"></div>
-            <div class="work-hint">老板盯梢时请持续点击表格假装干活（PC 按任意字母键）</div>
+            <div class="work-hint">老板盯梢时请持续点击表格假装干活（电脑按任意字母键）</div>
           </div>
 
           <!-- 切屏硬直遮罩 -->
@@ -1508,9 +1508,9 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
             <div class="switch-bar-track"><div id="switch-bar-fill"></div></div>
           </div>
 
-          <!-- 带薪拉屎无敌遮罩 -->
+          <!-- 带薪上厕所无敌遮罩 -->
           <div id="restroom-overlay">
-            <div style="font-size:24px;font-weight:900;">🚽 带薪拉屎中</div>
+            <div style="font-size:24px;font-weight:900;">🚽 带薪上厕所中</div>
             <div style="font-size:13px;font-weight:700;">无敌状态 · 免疫本次巡逻并恢复精神值</div>
             <div id="restroom-sec" style="font-size:16px;font-weight:900;margin-top:4px;">剩余 4.5s</div>
           </div>
@@ -1521,11 +1521,11 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
       <section id="control-zone">
         <button id="boss-key-btn" class="to-work" type="button">
           <span id="boss-key-label">老板键：切回工作</span>
-          <span style="font-size:10px;opacity:0.9;">快捷键 Space / Tab</span>
+          <span style="font-size:10px;opacity:0.9;">快捷键 空格键或制表键</span>
         </button>
 
         <button id="skill-btn" type="button">
-          <span>🚽 带薪拉屎</span>
+          <span>🚽 带薪上厕所</span>
           <span id="skill-sub" style="font-size:10px;">就绪 (E)</span>
         </button>
       </section>
@@ -1582,7 +1582,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
         </div>
       </div>
 
-      <!-- Lv.3+ 老板突发拷问弹窗 -->
+      <!-- 第3关+ 老板突发拷问弹窗 -->
       <div id="interrogate-modal" class="modal-backdrop">
         <div class="modal-card">
           <div class="modal-title" style="font-size:17px;color:var(--red);">⚠️ 老板突发拷问！</div>
@@ -1622,7 +1622,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
           <div class="cert-paper">
             <div id="cert-stamp" class="cert-stamp">摸鱼<br />大师</div>
             <div class="cert-header">
-              <div class="cert-kicker">ANNUAL REVIEW</div>
+              <div class="cert-kicker">年度考评</div>
               <div id="cert-heading" class="cert-heading"></div>
             </div>
             <div id="personality"></div>
@@ -1631,8 +1631,8 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
             <div id="cert-eval" class="cert-eval"></div>
           </div>
           <details id="records"><summary></summary><div></div></details><div class="cert-btn-row">
-            <button id="download-cert-btn" class="secondary-btn" type="button">保存战绩图 (PNG)</button>
-            <button id="copy-cert-btn" class="secondary-btn" type="button">复制战绩文案</button>
+            <button id="download-cert-btn" class="secondary-btn" type="button">保存战绩图</button>
+            <button id="copy-cert-btn" class="secondary-btn" type="button">一键复制战绩</button>
           </div>
           <button id="restart-btn" class="primary-btn" type="button">再来一局</button>
         </div>
@@ -1788,7 +1788,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
         {
           lv: 1, rank: 'Lv.1 摸鱼实习生', app: '刷短视频', modeType: 'CARD',
           safeMin: 3.5, safeMax: 3.5, warnBase: 1.75, dangerMin: 2.0, dangerMax: 3.0,
-          gain: 4, coins: 3, sanityDrain: 5.5, susRate: 34,
+          minEscapes: 1, gain: 4, coins: 3, sanityDrain: 5.5, susRate: 34,
           hasNoise: false, colleague: false, fakeout: 0, interrogate: false, fog: false, silentBoss: 0,
           intel: [
             { tag: '本关玩法', cls: 'orange', title: '📱 刷短视频', desc: '入职第一天，工作群还没拉你，短视频已经刷到了第三条。从职场八卦到猫咪日常，每刷一条都算晋升业绩。' }
@@ -1801,12 +1801,12 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
         },
         {
           lv: 2, rank: 'Lv.2 带薪专员', app: '逛购物软件', modeType: 'CARD',
-          safeMin: 3.2, safeMax: 5.0, warnBase: 1.55, dangerMin: 2.2, dangerMax: 3.2,
-          gain: 4.8, coins: 18, sanityDrain: 7.0, susRate: 40,
+          safeMin: 2.8, safeMax: 3.8, warnBase: 1.55, dangerMin: 2.2, dangerMax: 3.2,
+          minEscapes: 2, gain: 3.5, coins: 6, sanityDrain: 7.0, susRate: 40,
           hasNoise: true, colleague: false, fakeout: 0, interrogate: true, fog: false, silentBoss: 0,
           intel: [
             { tag: '新增机制', cls: 'red', title: '🔊 工位动静（噪音槽）', desc: '顶部新增【工位动静】槽！短时间内疯狂连点会让动静飙升，满 100% 会直接惊动老板提前巡逻。控制手速节奏，噪音就会快速回落。' },
-            { tag: '本关玩法', cls: 'orange', title: '🛍️ 逛购物软件', desc: '防窥膜、静音零食、午睡枕，购物车里全是工位刚需。你正忙着比价凑单，老板也想听听你的采购计划。' }
+            { tag: '本关玩法', cls: 'orange', title: '🛍️ 逛购物软件', desc: '刷满进度并躲过两次巡视才能晋升。别只顾着凑单，老板还会问你买了什么。' }
           ],
           cards: [
             { tag: '限时秒杀', meta: '已加购', title: '9.9元办公室防窥膜：侧看全黑，正看也护眼', sub: '控制点击节奏，别让鼠标声太大', l: '月销 10万+', r: '¥9.9' },
@@ -1817,18 +1817,18 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
         {
           lv: 3, rank: 'Lv.3 摸鱼主管', app: '炒股看盘', modeType: 'STOCK',
           safeMin: 2.8, safeMax: 4.5, warnBase: 1.45, dangerMin: 2.3, dangerMax: 3.4,
-          gain: 11.0, coins: 28, sanityDrain: 8.5, susRate: 46,
+          gain: 11.0, coins: 10, sanityDrain: 8.5, susRate: 46,
           hasNoise: true, colleague: true, fakeout: 0, interrogate: true, fog: false, silentBoss: 0,
           intel: [
             { tag: '本关玩法', cls: 'orange', title: '📈 上班看盘', desc: '工资还没到账，股市已经开盘了。盯着起起落落的行情做几笔短线交易，赚了算业绩，套牢了就得倒贴摸鱼进度。' },
-            { tag: '新绝学解锁', cls: 'green', title: '🚽 主动技能：带薪拉屎', desc: '危急时刻点击底部【带薪拉屎】（PC 按 E），进入 4.5 秒无敌状态，免疫本次巡逻并持续恢复精神值（冷却 25 秒）。' },
+            { tag: '新绝学解锁', cls: 'green', title: '🚽 主动技能：带薪上厕所', desc: '危急时刻点击底部【带薪上厕所】（电脑按 E），进入 4.5 秒无敌状态，免疫本次巡逻并持续恢复精神值（冷却 25 秒）。' },
             { tag: '新威胁', cls: 'red', title: '👀 卷王同事与老板拷问', desc: '巡视中若老板提问，1.8 秒内点击答案或按对应数字键。卷王会突然从右侧探头偷窥，若你在摸鱼会瞬间飙升怀疑值！' }
           ]
         },
         {
           lv: 4, rank: 'Lv.4 划水总监', app: '打 3A 游戏', modeType: 'QTE',
           safeMin: 2.4, safeMax: 4.0, warnBase: 1.35, dangerMin: 2.5, dangerMax: 3.6,
-          gain: 10.5, coins: 38, sanityDrain: 10.0, susRate: 52,
+          gain: 10.5, coins: 15, sanityDrain: 10.0, susRate: 52,
           hasNoise: true, colleague: true, fakeout: 0.42, interrogate: true, fog: false, silentBoss: 0,
           intel: [
             { tag: '本关玩法', cls: 'orange', title: '🎮 偷玩 3A 大作', desc: '总监的第一场硬仗，打在了公司配的电脑上。游戏里的战斗越来越激烈，工位上的键盘声也越来越响。' },
@@ -1838,11 +1838,11 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
         {
           lv: 5, rank: 'Lv.5 摸鱼副总', app: '戴眼罩睡觉 / 刷招聘', modeType: 'CARD',
           safeMin: 2.0, safeMax: 3.4, warnBase: 1.25, dangerMin: 2.6, dangerMax: 3.7,
-          gain: 4.5, coins: 50, sanityDrain: 11.5, susRate: 58,
+          gain: 4.5, coins: 20, sanityDrain: 11.5, susRate: 58,
           hasNoise: true, colleague: true, fakeout: 0.50, interrogate: true, fog: true, silentBoss: 0.40,
           intel: [
             { tag: '本关玩法', cls: 'orange', title: '😴 戴眼罩睡觉，醒来刷招聘', desc: '刚当上副总，你就把午休排进了工作日程。一觉醒来，猎头发来一份新职位，一年发十八薪，入职还送躺椅。' },
-            { tag: '终极考验', cls: 'red', title: '😴 眼罩迷雾视野', desc: '摸鱼时顶部环境区会被迷雾完全遮蔽！你必须按住顶部区域（PC 按住 Shift）主动抬头才能看清老板位置。' },
+            { tag: '终极考验', cls: 'red', title: '😴 眼罩迷雾视野', desc: '摸鱼时顶部环境区会被迷雾完全遮蔽！你必须按住顶部区域（电脑按住 Shift）主动抬头才能看清老板位置。' },
             { tag: '致命威胁', cls: 'red', title: '👟 软底鞋静音突袭', desc: '老板有概率穿软底鞋静音靠近——没有红框和拟声词预警，只能靠抬头看人影判断！通关即加冕【摸鱼大师】！' }
           ],
           cards: [
@@ -1889,11 +1889,11 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
         ['折叠躺椅','值班室添置夜班用品','准备在工位过冬','下午躺着听例会'],
         ['降噪耳机','剪客户采访的录音','屏蔽隔壁的催稿声','开会时追剧'],
         ['迷你投影仪','出差给客户演示方案','在会议室放电影','投个下班倒计时'],
-        ['加厚遮光窗帘','会议室投影反光','午睡怕晒黑','隔壁楼能看到我玩游戏'],
+        ['加厚遮光窗帘','会议室投影反光','午睡怕晒黑','隔壁楼能看到我偷玩'],
         ['便携小风扇','给直播设备散热','火锅有点烫','吹干刚洗的袜子'],
         ['机械秒表','给产品路演计时','算您巡逻的间隔','数下班还差几秒'],
         ['人体工学脚踏','给久坐同事改善坐姿','跷腿更方便','站起来像在领奖'],
-        ['超长充电线','会议桌离插座太远','去茶水间也能打游戏','给我的掌机续命']
+        ['超长充电线','会议桌离插座太远','去茶水间也能玩两局','给我的掌机续命']
       ];
       goods.forEach(([name,...opts],i)=>{
         LEVELS[1].cards.push({title:name,tag:'工位好物',meta:'限时特价',sub:['同事刚刚拼单','加入购物车','今天下单明天到'][i%3],l:'包邮',r:'¥'+(12+i*7)+'.9'});
@@ -1929,7 +1929,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
       ];
 
       /* =======================================================================
-         3. 游戏核心状态与调参配置
+         3. 挑战核心状态与调参配置
          ======================================================================= */
       const tuning = {
         baseSwitch: 0.25,
@@ -1971,21 +1971,21 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
         colState: 'IDLE',
         colTimer: 6.0,
 
-        // Lv.3 炒股状态
+        // 第3关 炒股状态
         stockPos: 50,
         stockDir: 1,
 
-        // Lv.4 QTE 状态
+        // 第4关 状态
         qteList: [],
         qteSpawnTimer: 1.0,
         qteHits: 0,
 
-        // Lv.3+ 拷问状态
+        // 第3关+ 拷问状态
         iqActive: false,
         iqTimer: 0,
         iqMax: 1.8,
 
-        // Lv.5 抬头偷看
+        // 第5关 抬头偷看
         peeking: false,
 
         upgrades: { ssd: 0, mirror: 0, film: 0, keyboard: 0, pad: 0 }
@@ -2110,7 +2110,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
          5. 数值公式与辅助工具
          ======================================================================= */
       const getLevel = () => LEVELS[state.levelIdx];
-      const isRestroomUnlocked = () => state.levelIdx >= 2; // Lv.3 解锁
+      const isRestroomUnlocked = () => state.levelIdx >= 2; // 第3关 解锁
       const getSwitchSec = () => Math.max(0.05, tuning.baseSwitch - state.upgrades.ssd * 0.06);
       const getWarnSec = () => (getLevel().warnBase + state.upgrades.mirror * 0.30) * tuning.warnMult;
       const getSusMult = () => [1.0, 0.78, 0.58, 0.40][state.upgrades.film];
@@ -2160,7 +2160,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
       let selectedCell = 0;
 
       function buildExcel() {
-        el.excelGrid.innerHTML = '';
+        el.excelGrid.replaceChildren();
         excelCells = [];
         ['项目模块', 'Q4预算', '达成率'].forEach(h => {
           const d = document.createElement('div');
@@ -2187,7 +2187,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
       }
 
       function renderStockKline() {
-        el.stockKline.innerHTML = '';
+        el.stockKline.replaceChildren();
         for (let i = 0; i < 16; i++) {
           const b = document.createElement('div');
           b.className = 'k-bar' + (Math.random() > 0.55 ? ' down' : '');
@@ -2213,16 +2213,16 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
           el.cardSub.textContent = c.sub;
           el.cardLeft.textContent = c.l;
           el.cardRight.textContent = c.r;
-          el.slackHint.textContent = lv.fog ? '点击摸鱼 · 按住顶部(Shift)抬头偷看' : '点击屏幕摸鱼（PC 按 J / K / ↑ / ↓）';
+          el.slackHint.textContent = lv.fog ? '点击摸鱼 · 按住顶部(Shift)抬头偷看' : '点击屏幕摸鱼（电脑按 J / K / ↑ / ↓）';
         } else if (lv.modeType === 'STOCK') {
           el.slackHint.textContent = '游标进入绿/红区间时点击（或按 J / K）';
         } else if (lv.modeType === 'QTE') {
-          el.slackHint.textContent = '点击屏幕 QTE 圆圈（或按对应 A / S / D / F）';
+          el.slackHint.textContent = '点击屏幕 圆圈（或按对应 A / S / D / F）';
         }
       }
 
       /* =======================================================================
-         7. 摸鱼交互逻辑（卡片 / 炒股卡点 / 3A 游戏 QTE）
+         7. 摸鱼交互逻辑（卡片 / 炒股卡点 / 3A 挑战 QTE）
          ======================================================================= */
       function doSlackAction(cx, cy) {
         if (!state.running || state.pausedForModal || state.mode !== 'SLACKING') return;
@@ -2244,9 +2244,9 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
           }
           if(earned)spawnFloat(`+摸鱼 🪙+${earned}`, 'float-slack', cx, cy);
           if(state.progress>=100){
-            if(lv.lv<=2 && !state.levelEscapes){
+            if(state.levelEscapes < (lv.minEscapes || 0)){
               if(state.bossState==='SAFE')setBossState('WARNING');
-              el.slackHint.textContent='进度已满 · 巡视结束后自动晋升';
+              el.slackHint.textContent='进度已满 · 还需躲过 '+(lv.minEscapes-state.levelEscapes)+' 次巡视';
             }else onLevelClear();
           }
         } else if (lv.modeType === 'STOCK') {
@@ -2276,7 +2276,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
         }
       }
 
-      // Lv.4 QTE 生成与命中
+      // 第4关 生成与命中
       const QTE_KEYS = ['A', 'S', 'D', 'F'];
       function spawnQTE() {
         const id = Math.random().toString(36).slice(2, 8);
@@ -2290,7 +2290,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
         btn.className = 'qte-target';
         btn.style.left = x + '%';
         btn.style.top = y + '%';
-        btn.innerHTML = `<span>${key}</span><div class="qte-ring"></div>`;
+        renderLocal(btn, `<span>${key}</span><div class="qte-ring"></div>`);
         bindPress(btn,e=>{
           e.stopPropagation?.();
           hitQTE(id, e.clientX, e.clientY);
@@ -2338,7 +2338,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
       }
 
       /* =======================================================================
-         8. 老板键切屏、带薪拉屎与突发拷问
+         8. 老板键切屏、带薪上厕所与突发拷问
          ======================================================================= */
       function triggerSwitch() {
         if (!state.running || state.pausedForModal || state.mode === 'SWITCHING' || state.mode === 'RESTROOM') return;
@@ -2370,7 +2370,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
           state.totalCoins += bonus;
           state.sanity = Math.min(100, state.sanity + 16);
           sfx.perfect();
-          $('clutch').innerHTML='⚡ 极限切屏 · '+state.pendingMs+' ms<small>摸鱼币 ×3　+'+bonus+'</small>';
+          renderLocal($('clutch'), '⚡ 极限切屏 · '+state.pendingMs+' 毫秒<small>摸鱼币 ×3　+'+bonus+'</small>');
           $('clutch').hidden=false;
           if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
             el.goldFlash.classList.add('active');
@@ -2414,7 +2414,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
         state.iqTimer = state.iqMax;
         const item = state.levelIdx===1 ? shoppingQuestions[state.cardIdx%shoppingQuestions.length] : INTERROGATIONS[Math.floor(Math.random() * INTERROGATIONS.length)];
         el.iqQuestion.textContent = state.levelIdx===1?'【4 秒】'+item.q:item.q;
-        el.iqOptions.innerHTML = '';
+        el.iqOptions.replaceChildren();
 
         const shuffled = [...item.opts].sort(() => Math.random() - 0.5);
         shuffled.forEach((opt,i) => {
@@ -2510,7 +2510,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
             sfx.step();
             if (navigator.vibrate) try { navigator.vibrate(40); } catch (e) {}
           } else {
-            // Lv.5 软底鞋静音突袭：无红字与音效，仅靠人影放大
+            // 第5关 软底鞋静音突袭：无红字与音效，仅靠人影放大
             el.warningFrame.classList.remove('active');
             el.sfxLeft.classList.remove('active');
             el.sfxRight.classList.remove('active');
@@ -2541,9 +2541,13 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
           talk('走了');
           state.escapes++;
           state.levelEscapes++;
-          if(state.levelIdx<2 && state.progress>=100){
+          if(lv.minEscapes && state.progress>=100 && state.levelEscapes>=lv.minEscapes){
             onLevelClear();
             return;
+          }
+          if(lv.lv===2 && state.levelEscapes===1){
+            showToast('已躲过 1/2 次巡视 · 还差一次！');
+            if(state.progress>=100) el.slackHint.textContent='进度已满 · 还需躲过 1 次巡视';
           }
           if(state.levelIdx===0&&!state.survived){
             state.survived=true;
@@ -2592,7 +2596,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
           return;
         }
 
-        // Lv.3 炒股游标移动
+        // 第3关 炒股游标移动
         if (lv.modeType === 'STOCK' && state.mode === 'SLACKING') {
           state.stockPos += state.stockDir * 68 * dt;
           if (state.stockPos >= 96) { state.stockPos = 96; state.stockDir = -1; }
@@ -2600,7 +2604,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
           el.stockCursor.style.left = state.stockPos + '%';
         }
 
-        // Lv.4 QTE 刷怪与倒计时
+        // 第4关 刷怪与倒计时
         if (lv.modeType === 'QTE' && state.mode === 'SLACKING') {
           state.qteSpawnTimer -= dt;
           if (state.qteSpawnTimer <= 0 && state.qteList.length < 2) {
@@ -2618,7 +2622,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
               sfx.bad();
               addNoise(24);
               state.suspicion = Math.min(100, state.suspicion + 16);
-              spawnFloat('💀 QTE漏点！噪音+怀疑飙升', 'float-bad');
+              spawnFloat('💀 错过节拍！噪音+怀疑飙升', 'float-bad');
             }
           }
         }
@@ -2636,7 +2640,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
           }
         }
 
-        // 带薪拉屎无敌状态
+        // 带薪上厕所无敌状态
         if (state.mode === 'RESTROOM') {
           state.restroomLeft -= dt;
           state.sanity = Math.min(100, state.sanity + 15 * dt);
@@ -2673,7 +2677,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
             return;
           }
           if (state.mode === 'WORKING') {
-            // Lv.3+ 概率触发突发拷问
+            // 第3关+ 概率触发突发拷问
             if (lv.interrogate && !state.bossInterrogatedThisTurn && (lv.lv===2 || state.bossTimer < 1.8)) {
               state.bossInterrogatedThisTurn = true;
               if (lv.lv===2 ? !state.shoppingAsked : Math.random() < 0.50) {
@@ -2714,7 +2718,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
           }
         }
 
-        // 卷王同事突袭（Lv.3+）
+        // 卷王同事突袭（第3关+）
         if (lv.colleague) {
           state.colTimer -= dt;
           if (state.colState === 'IDLE' && state.colTimer <= 0) {
@@ -2769,11 +2773,11 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
         el.workBadge.textContent = typing ? '假装敲字中' : '发呆中';
         el.workBadge.classList.toggle('active', typing);
 
-        // Lv.5 眼罩迷雾
+        // 第5关 眼罩迷雾
         const showFog = lv.fog && state.mode === 'SLACKING' && !state.peeking;
         el.fogOverlay.classList.toggle('active', showFog);
 
-        // 带薪拉屎按钮
+        // 带薪上厕所按钮
         const unlocked = isRestroomUnlocked();
         el.skillBtn.classList.toggle('unlocked', unlocked);
         if (unlocked) {
@@ -2818,13 +2822,13 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
         el.intelTitle.textContent = `📋 战前情报 · ${lv.rank}`;
         const briefing=idx===0?lv.intel:[{tag:'本关老板',cls:'orange',title:manager.name,desc:manager.tip},...lv.intel];
         if(idx>0 && idx!==2)briefing.unshift({tag:'晋升特权',cls:'green',title:perks[idx].split(' · ')[0],desc:perks[idx].split(' · ')[1]});
-        el.intelBody.innerHTML = briefing.map(it => `
+        renderLocal(el.intelBody, briefing.map(it => `
           <div class="intel-card">
             <span class="intel-tag ${it.cls}">${it.tag}</span>
             <div class="intel-title">${it.title}</div>
             ${it.desc ? `<div class="intel-desc">${it.desc}</div>` : ""}
           </div>
-        `).join('');
+        `).join(''));
         el.intelModal.classList.add('active');
         el.intelModal.querySelector('.modal-card').scrollTop=0;
       }
@@ -2848,6 +2852,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
         state.pendingMs=null;
         state.levelEscapes=0;
         state.levelPerfect=0;
+        state.promotionBonus=0;
         if(state.levelIdx===4)state.restroomCd=Math.min(15,state.restroomCd);
         state.shoppingAsked=false;
         state.survived=false;
@@ -2873,6 +2878,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
       }
 
       function onLevelClear() {
+        if (!state.running || state.progress < 100 || state.levelEscapes < (getLevel().minEscapes || 0)) return;
         resetEffects();
         state.running = false;
         clearAllQTE();
@@ -2880,6 +2886,9 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
         if (state.levelIdx >= LEVELS.length - 1) {
           playFinale();
         } else {
+          state.promotionBonus=Math.min(3,state.levelPerfect)*10;
+          state.coins+=state.promotionBonus;
+          state.totalCoins+=state.promotionBonus;
           openShop();
         }
       }
@@ -2901,7 +2910,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
         portrait.removeAttribute('id');portrait.classList.add("final-boss");
         portrait.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));
         portrait.setAttribute('transform','translate(0 0)');
-        art.innerHTML='<svg viewBox="-70 -58 140 115"></svg>';
+        renderLocal(art, '<svg viewBox="-70 -58 140 115"></svg>');
         art.firstChild.append(portrait);
         const frames=[
           [1500,'「最近你的表现，我都看在眼里。」'],
@@ -2916,23 +2925,21 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
           if(i===2)sfx.win();
           if(i===3){
             $('speaker').textContent='副总视角 · 第一次巡视';
-            art.innerHTML=['🎮','🛍️','🐟'].map(icon=>'<div class="desk">'+icon+'</div>').join('');
+            renderLocal(art, ['🎮','🛍️','🐟'].map(icon=>'<div class="desk">'+icon+'</div>').join(''));
           }
           if(i===4){art.classList.add('cover');sfx.whoosh()}
           finaleTimer=setTimeout(()=>frame(i+1),frames[i][0]);
         }
         frame(0);
       }
-      const perks=['','独立工位 · 操作噪音降低 15%','弹性离岗 · 解锁「带薪拉屎」，免疫巡视 4.5 秒','管理层信任 · 巡视时发呆，怀疑增长减慢 20%','自由考勤 · 离岗冷却从 25 秒缩短至 15 秒'];
+      const perks=['','独立工位 · 操作噪音降低 15%','弹性离岗 · 解锁「带薪上厕所」，免疫巡视 4.5 秒','管理层信任 · 巡视时发呆，怀疑增长减慢 20%','自由考勤 · 离岗冷却从 25 秒缩短至 15 秒'];
       function openShop() {
         el.shopSubtitle.textContent = getLevel().rank+' · 本关完成';
-        const bonus=Math.min(3,state.levelPerfect)*10;
-        state.coins+=bonus;
-        state.totalCoins+=bonus;
+        const bonus=state.promotionBonus;
         $('promotion').textContent=`躲过巡视 ${state.levelEscapes} 次 · 极限逃脱 ${state.levelPerfect} 次 · 奖金 +${bonus} 币`;
         el.shopModal.querySelector('.modal-card').scrollTop=0;
         el.shopCoins.textContent = `🪙 ${state.coins}`;
-        el.shopList.innerHTML = '';
+        el.shopList.replaceChildren();
 
         SHOP_ITEMS.forEach(item => {
           const cur = state.upgrades[item.id];
@@ -2944,7 +2951,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
 
           const row = document.createElement('div');
           row.className = 'shop-item';
-          row.innerHTML = `
+          renderLocal(row, `
             <div class="shop-info">
               <div class="shop-name-row">
                 <span class="shop-name">${item.name}</span>
@@ -2955,7 +2962,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
             <button class="buy-btn" type="button" ${isMax || state.coins < cost ? 'disabled' : ''}>
               ${isMax ? '已满级' : '🪙 ' + cost}
             </button>
-          `;
+          `);
           row.querySelector('.buy-btn').addEventListener('click', () => {
             if (isMax || state.coins < cost) return;
             state.coins -= cost;
@@ -3028,12 +3035,12 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
         const stats=[['实际工作时间',work.toFixed(1)+' 秒'],['带薪摸鱼时间',slack.toFixed(1)+' 秒'],['成功欺骗老板',state.escapes+' 次'],['极限逃脱',state.perfectDodges+' 次'],['摸鱼效率',efficiency.toFixed(1)+'%'],['年度绩效',grade]];
         const stamp=win?'摸鱼大师':'人事已阅';
         const meta=getLevel().rank+' · 累计 '+state.totalCoins+' 枚摸鱼币';
-        lastCertData={heading:'我靠摸鱼当副总 · 年度绩效报告',stamp,persona,comment,stats,meta,reason:reason||'五关全通，荣获摸鱼大师称号！'};
+        $('share-text')?.remove();lastCertData={heading:'我靠摸鱼当副总 · 年度绩效报告',stamp,persona,comment,stats,meta,reason:reason||'五关全通，荣获摸鱼大师称号！'};
         updateRecords(grade,efficiency,slack);
         el.certHeading.textContent=lastCertData.heading;
-        el.certStamp.innerHTML=stamp.slice(0,2)+'<br>'+stamp.slice(2);
+        renderLocal(el.certStamp, stamp.slice(0,2)+'<br>'+stamp.slice(2));
         $('personality').textContent='职场人格：'+persona;
-        $('report-stats').innerHTML=stats.map(([k,v])=>`<div class="cert-stat"><div class="cert-stat-k">${k}</div><div class="cert-stat-v">${v}</div></div>`).join('');
+        renderLocal($('report-stats'), stats.map(([k,v])=>`<div class="cert-stat"><div class="cert-stat-k">${k}</div><div class="cert-stat-v">${v}</div></div>`).join(''));
         $('report-meta').textContent=meta+' · '+lastCertData.reason;
         el.certEval.textContent='领导评语\n'+comment;
         el.certModal.querySelector('.modal-card').scrollTop=0;
@@ -3074,7 +3081,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
 
         ctx.fillStyle = '#666660';
         ctx.font = 'bold 14px sans-serif';
-        ctx.fillText('ANNUAL REVIEW', 48, 62);
+        ctx.fillText('年度考评', 48, 62);
         ctx.fillStyle = '#111111';
         ctx.font = 'bold 30px sans-serif';
         ctx.fillText(d.heading, 48, 100);
@@ -3160,7 +3167,11 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
       }
 
       let previousCaption=-1;
-      function copyCertText() {
+      function renderLocal(target, markup) {
+        const parsed = new DOMParser().parseFromString(markup, 'text/html');
+        target.replaceChildren(...parsed.body.childNodes);
+      }
+      async function copyCertText() {
         const d = lastCertData;
         const [work,slack,escapes,perfect,eff,grade]=d.stats.map(pair=>pair[1]);
         const captions=[
@@ -3181,19 +3192,45 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
           '🥷 骗过老板 '+escapes+' ｜ ⚡ 极限逃脱 '+perfect,
           '📈 摸鱼效率 '+eff+' ｜ 🏆 年度绩效 '+grade,
           d.reason,'','💬 领导评语：'+d.comment,'',outro].join('\n');
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        try {
-          if(!document.execCommand('copy'))throw Error('copy');
-          showToast('已复制！再点一次换个说法 🎲');
-        } catch (e) {
-          showToast('复制失败，请手动截图分享');
+        const done=()=>{ $('share-text')?.remove(); showToast('战绩文案已复制'); };
+        const manual=()=>{
+          if(lastCertData!==d)return;
+          let box = $('share-text');
+        if (!box) {
+          box=document.createElement('textarea');
+          box.id='share-text';
+          box.readOnly=true;
+          box.style.cssText='display:block;width:100%;height:95px;user-select:text;-webkit-user-select:text;font-size:16px';
+          el.copyCertBtn.parentElement.after(box);
         }
-        ta.remove();
+        box.value=text;
+        box.focus();
+        box.select();
+        box.scrollIntoView({block:'nearest'});
+          showToast('当前环境无法自动复制，请长按文案复制');
+        };
+        if(typeof window.tt?.setClipboardData==='function'){
+          try {
+            await new Promise((resolve,reject)=>{
+              const timer=setTimeout(reject,3500);
+              window.tt.setClipboardData({data:text,success:()=>{clearTimeout(timer);resolve()},fail:()=>{clearTimeout(timer);reject()}});
+            });
+            done();return;
+          } catch {}
+        }
+        try {
+          await navigator.clipboard.writeText(text);
+          done();return;
+        } catch {}
+        const temp=document.createElement('textarea');
+        temp.value=text;
+        temp.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';
+        document.body.appendChild(temp);
+        try {
+          temp.select();
+          if(document.execCommand('copy')){done();return;}
+        } catch {} finally {temp.remove();}
+        manual();
       }
 
       function startNewRun() {
@@ -3250,7 +3287,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
       bindPress(el.slackView,e=>doSlackAction(e.clientX,e.clientY));
       bindPress(el.workView,e=>doFakeType(e.clientX,e.clientY));
 
-      // Lv.5 顶部区域按住抬头偷看
+      // 第5关 顶部区域按住抬头偷看
       el.sceneStage.addEventListener('pointerdown', () => { state.peeking = true; });
       el.sceneStage.addEventListener('pointerup', () => { state.peeking = false; });
       el.sceneStage.addEventListener('pointerleave', () => { state.peeking = false; });
