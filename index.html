@@ -1194,7 +1194,8 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
 .modal-card>*,#pc-sidebar>*{flex-shrink:0}
 #control-zone{padding-bottom:max(10px,env(safe-area-inset-bottom))}
 .hud-header{padding-top:max(7px,env(safe-area-inset-top))}
-#slack-view,#work-view,#scene-stage{touch-action:manipulation}
+#scene-stage{touch-action:manipulation}
+#slack-view,#work-view,#boss-key-btn,#skill-btn,.qte-target{touch-action:none;-webkit-touch-callout:none}
 @media(max-width:859px){
 #boss-key-btn span+span{display:none}
 #app-shell{padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
@@ -1653,7 +1654,9 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
         constructor() {
           this.ctx = null;
           this.muted = false;
-          this.media = navigator.maxTouchPoints>0;
+          this.media = !(window.AudioContext||window.webkitAudioContext);
+          try{if(localStorage.getItem('slackoff.sound')==='media')this.media=true}catch{}
+          this.manualFallback=false;
           this.player = new Audio();
           this.player.setAttribute('playsinline','');
           this.clips = new Map();
@@ -1684,12 +1687,16 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
           const id=++this.ticket;
           const failed=()=>{
             if(id!==this.ticket||this.muted)return;
+            if(this.manualFallback)return;
+            this.manualFallback=true;
             this.media=false;
             this.tone(f,g,type,dur,vol);
             showToast('已改用合成音效，若无声请轻点扬声器重试');
           };
           try{
-            this.player.src=this.clip(f,g,type,dur,vol);
+            const src=this.clip(f,g,type,dur,vol);
+            if(this.player.src===src && this.player.readyState>=2)this.player.currentTime=0;
+            else this.player.src=src;
             const play=this.player.play();
             if(play)play.catch(failed);
           }catch(e){failed()}
@@ -1698,14 +1705,16 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
           this.hello();
           setTimeout(()=>{
             const ok=this.media?this.player.currentTime>0:this.ctx?.state==='running';
-            $('sound-status').textContent=(this.media?'媒体音效':'合成音效')+(ok?'已启动。听不到？请切换音频或检查媒体音量。':'未启动，请再次试听或使用系统浏览器。');
+            $('sound-status').textContent=(this.media?'兼容音效':'低延迟音效')+(ok?'已启动。听不到？请切换音频或检查媒体音量。':'未启动，请再次试听或使用系统浏览器。');
           },550);
         }
         unlock() {
           try {
             if (!this.ctx || this.ctx.state === "closed") {
               const AC = window.AudioContext || window.webkitAudioContext;
-              if (AC) this.ctx = new AC();
+              if (AC) {
+                try{this.ctx=new AC({latencyHint:'interactive'})}catch{this.ctx=new AC()}
+              }
             }
             if (this.ctx && ['suspended','interrupted'].includes(this.ctx.state)) {
               this.ctx.resume().catch(()=>{});
@@ -1723,7 +1732,13 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
           }
           try {
             this.unlock();
-            if (!this.ctx) return;
+            if(!this.ctx || (this.ctx.state!=='running' && state.running && !this.manualFallback)){
+              if(!this.manualFallback){
+                this.media=true;
+                this.playClip(f1,f2,type,dur,vol);
+              }
+              return;
+            }
             const now = this.ctx.currentTime + delay;
             const osc = this.ctx.createOscillator();
             const gain = this.ctx.createGain();
@@ -1743,9 +1758,9 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
         }
         tap() {
           const f=[523,587,659,784,880][Math.min(4,Math.floor(state.progress/20))];
-          this.tone(f,f*1.25,'triangle',0.115,0.16);
+          this.tone(f,f*1.32,'triangle',0.078,0.21);
         }
-        type() { this.tone(260 + Math.floor(Math.random()*5)*35, 120, 'square', 0.035, 0.05); }
+        type() { this.tone(260 + Math.floor(Math.random()*5)*35, 120, 'square', 0.048, 0.07); }
         whoosh() { this.tone(360, 150, 'sine', 0.11, 0.1); }
         step() { this.tone(175, 80, 'triangle', 0.14, 0.18); this.tone(680, 290, 'triangle', 0.065, 0.13, 0.035); }
         bad() { this.tone(180, 90, 'sawtooth', 0.18, 0.12); }
@@ -2139,6 +2154,8 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
       /* =======================================================================
          6. 假 Excel 表格与摸鱼子界面渲染
          ======================================================================= */
+      let cardPulse;
+      const numberFormat=new Intl.NumberFormat();
       let excelCells = [];
       let selectedCell = 0;
 
@@ -2221,9 +2238,10 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
           state.totalCoins += earned;
           nextCard();
           setupSlackModeUI();
-          el.slackCard.classList.remove('bump');
-          void el.slackCard.offsetWidth;
-          el.slackCard.classList.add('bump');
+          if(el.slackCard.animate){
+            cardPulse?.cancel();
+            cardPulse=el.slackCard.animate([{transform:'scale(.978)'},{transform:'scale(1)'}],{duration:95,easing:'ease-out'});
+          }
           if(earned)spawnFloat(`+摸鱼 🪙+${earned}`, 'float-slack', cx, cy);
           if(state.progress>=100){
             if(lv.lv<=2 && !state.levelEscapes){
@@ -2273,8 +2291,8 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
         btn.style.left = x + '%';
         btn.style.top = y + '%';
         btn.innerHTML = `<span>${key}</span><div class="qte-ring"></div>`;
-        btn.addEventListener('click', e => {
-          e.stopPropagation();
+        bindPress(btn,e=>{
+          e.stopPropagation?.();
           hitQTE(id, e.clientX, e.clientY);
         });
         el.qteLayer.appendChild(btn);
@@ -2313,7 +2331,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
         sfx.type();
         addNoise(6);
         state.lastWorkMs = performance.now();
-        excelCells[selectedCell].textContent = (Math.floor(Math.random() * 90000) + 1000).toLocaleString();
+        excelCells[selectedCell].textContent = numberFormat.format(Math.floor(Math.random() * 90000) + 1000);
         selectCell(selectedCell + 1);
         el.excelFormula.textContent = `fx =SUM(A1:C5) + ${Math.floor(Math.random() * 999)}`;
         spawnFloat('哒哒哒', 'float-work', cx, cy);
@@ -3195,11 +3213,14 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
       /* =======================================================================
          13. 双端事件绑定与调参控制
          ======================================================================= */
+      $('sound-status').textContent=sfx.media?'兼容音效 · 切换可试用低延迟模式':'低延迟音效 · 无声时请切换兼容模式';
       $('listen').onclick=()=>sfx.test();
       $('audio-mode').onclick=()=>{
         sfx.ticket++;
         sfx.player.pause();
+        sfx.manualFallback=false;
         sfx.media=!sfx.media;
+        try{localStorage.setItem('slackoff.sound',sfx.media?'media':'fast')}catch{}
         sfx.test();
       };
       function recoverAudio(){
@@ -3213,10 +3234,21 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
       el.intelConfirmBtn.addEventListener('click', startLevel);
       el.nextLevelBtn.addEventListener('click', () => prepareLevel(state.levelIdx + 1));
 
-      el.bossKeyBtn.addEventListener('click', triggerSwitch);
-      el.skillBtn.addEventListener('click', triggerRestroom);
-      el.slackView.addEventListener('click', e => doSlackAction(e.clientX, e.clientY));
-      el.workView.addEventListener('click', e => doFakeType(e.clientX, e.clientY));
+      // Only gameplay surfaces intercept touch. Keep scrolling and native buttons in dialogs.
+      function bindPress(node,fn){
+        node.addEventListener('touchstart',e=>{
+          if(!e.cancelable)return;
+          e.preventDefault();
+          e.stopPropagation();
+          const point=e.changedTouches[0];
+          if(point)fn(point);
+        },{passive:false});
+        node.addEventListener('click',fn);
+      }
+      bindPress(el.bossKeyBtn,triggerSwitch);
+      bindPress(el.skillBtn,triggerRestroom);
+      bindPress(el.slackView,e=>doSlackAction(e.clientX,e.clientY));
+      bindPress(el.workView,e=>doFakeType(e.clientX,e.clientY));
 
       // Lv.5 顶部区域按住抬头偷看
       el.sceneStage.addEventListener('pointerdown', () => { state.peeking = true; });
