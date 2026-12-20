@@ -1,0 +1,2881 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>摸鱼大师：职场逆袭</title>
+  <style>
+    /* =========================================================================
+       1. 新粗野主义高对比度扁平设计变量
+       ========================================================================= */
+    :root {
+      --ink: #111111;
+      --bg: #F5F4EF;
+      --white: #FFFFFF;
+      --orange: #FF5C00;
+      --blue: #004EA2;
+      --red: #E52521;
+      --green: #00994D;
+      --gold: #FFB800;
+      --muted: #666660;
+      --surface: #E7E6DF;
+      --border: 3px solid var(--ink);
+      --border-sm: 2px solid var(--ink);
+      --shadow: 4px 4px 0px var(--ink);
+      --shadow-sm: 2px 2px 0px var(--ink);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #1D1D20;
+      font-family: "Inter", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    button {
+      font-family: inherit;
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+
+    /* =========================================================================
+       2. 多端自适应主布局（< 860px 全屏竖屏 / >= 860px 双栏操作台）
+       ========================================================================= */
+    #workspace-layout {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      padding: 0;
+    }
+
+    #app-shell {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      background-color: var(--bg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* =========================================================================
+       3. 顶部 35%：环境监控与 HUD 状态栏
+       ========================================================================= */
+    #env-zone {
+      position: relative;
+      flex: 0 0 35%;
+      display: flex;
+      flex-direction: column;
+      background-color: #D9E4EE;
+      border-bottom: var(--border);
+      overflow: hidden;
+    }
+
+    .hud-header {
+      position: relative;
+      z-index: 20;
+      background-color: var(--bg);
+      border-bottom: var(--border-sm);
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .hud-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .rank-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .rank-badge {
+      background-color: var(--ink);
+      color: var(--white);
+      font-size: 11px;
+      font-weight: 900;
+      padding: 3px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .combo-badge {
+      background-color: var(--gold);
+      color: var(--ink);
+      border: var(--border-sm);
+      font-size: 10px;
+      font-weight: 900;
+      padding: 1px 5px;
+      border-radius: 5px;
+      display: none;
+      white-space: nowrap;
+    }
+
+    .combo-badge.active { display: inline-block; }
+
+    .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .coin-pill {
+      background-color: var(--white);
+      border: var(--border-sm);
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 12px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .icon-btn {
+      width: 28px;
+      height: 26px;
+      background-color: var(--white);
+      color: var(--ink);
+      border: var(--border-sm);
+      border-radius: 6px;
+      box-shadow: var(--shadow-sm);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .icon-btn:active {
+      transform: translate(1px, 1px);
+      box-shadow: none;
+    }
+
+    .meters-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .meters-grid.with-noise {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+
+    .meter-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .meter-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 900;
+    }
+
+    .meter-track {
+      height: 9px;
+      background-color: var(--white);
+      border: var(--border-sm);
+      border-radius: 5px;
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      transition: width 0.08s linear;
+    }
+
+    #slack-fill { background-color: var(--orange); }
+    #sanity-fill { background-color: var(--blue); width: 100%; }
+    #sanity-fill.low { background-color: var(--red); }
+    #noise-item { display: none; }
+    #noise-item.active { display: flex; }
+    #noise-fill { background-color: var(--gold); }
+    #noise-fill.high { background-color: var(--red); }
+
+    /* 办公室走廊舞台 */
+    #scene-stage {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      overflow: hidden;
+      background-color: #CFDCE8;
+      cursor: pointer;
+    }
+
+    #office-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* Lv.5 眼罩迷雾层（强制 pointer-events: none） */
+    #fog-overlay {
+      position: absolute;
+      inset: 0;
+      background-color: rgba(17, 17, 17, 0.90);
+      color: var(--white);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      z-index: 9;
+      pointer-events: none;
+      text-align: center;
+      padding: 8px;
+    }
+
+    #fog-overlay.active { display: flex; }
+
+    /* 预警红框（强制 pointer-events: none） */
+    #warning-frame {
+      position: absolute;
+      inset: 0;
+      border: 5px solid var(--red);
+      pointer-events: none;
+      opacity: 0;
+      z-index: 10;
+    }
+
+    #warning-frame.active {
+      animation: pulseWarn 0.32s infinite alternate;
+    }
+
+    @keyframes pulseWarn {
+      from { opacity: 0.25; }
+      to { opacity: 0.95; }
+    }
+
+    .sfx-callout {
+      position: absolute;
+      top: 44%;
+      transform: translateY(-50%);
+      background-color: var(--red);
+      color: var(--white);
+      border: var(--border-sm);
+      box-shadow: var(--shadow-sm);
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 900;
+      border-radius: 5px;
+      pointer-events: none;
+      z-index: 11;
+      display: none;
+    }
+
+    .sfx-callout.active { display: block; }
+    #sfx-left { left: 8px; }
+    #sfx-right { right: 8px; }
+
+    /* 怀疑值条 */
+    #suspicion-bar-wrap {
+      position: absolute;
+      top: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 74%;
+      background-color: var(--white);
+      border: var(--border-sm);
+      box-shadow: var(--shadow-sm);
+      border-radius: 6px;
+      padding: 4px 8px;
+      z-index: 12;
+      pointer-events: none;
+      display: none;
+    }
+
+    #suspicion-bar-wrap.active { display: block; }
+
+    .sus-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 900;
+      color: var(--red);
+      margin-bottom: 2px;
+    }
+
+    .sus-track {
+      height: 8px;
+      background-color: #FFE4E4;
+      border: var(--border-sm);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    #sus-fill {
+      height: 100%;
+      width: 0%;
+      background-color: var(--red);
+    }
+
+    #env-status-pill {
+      position: absolute;
+      bottom: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: var(--bg);
+      color: var(--ink);
+      border: var(--border-sm);
+      border-radius: 99px;
+      padding: 2px 11px;
+      font-size: 10px;
+      font-weight: 900;
+      white-space: nowrap;
+      z-index: 12;
+      pointer-events: none;
+    }
+
+    /* =========================================================================
+       4. 中部 50%：工位屏幕操作区（摸鱼界面 / 假 Excel）
+       ========================================================================= */
+    #screen-zone {
+      position: relative;
+      flex: 0 0 50%;
+      background-color: var(--ink);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    #monitor-inner {
+      position: relative;
+      flex: 1;
+      background-color: var(--bg);
+      border: var(--border-sm);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 4.1 摸鱼主视图 */
+    #slack-view {
+      position: relative;
+      flex: 1;
+      background-color: var(--orange);
+      color: var(--white);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .slack-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .app-pill {
+      background-color: var(--ink);
+      color: var(--white);
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+
+    .mult-pill {
+      background-color: var(--white);
+      color: var(--ink);
+      border: var(--border-sm);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    /* 通用内容卡片（Lv.1、Lv.2、Lv.5） */
+    #slack-card {
+      flex: 1;
+      margin: 8px 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.06s ease;
+    }
+
+    #slack-card.bump { transform: scale(0.975); }
+
+    .card-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .card-tag {
+      background-color: var(--orange);
+      color: var(--white);
+      border: var(--border-sm);
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 7px;
+    }
+
+    .card-visual-box {
+      background-color: var(--white);
+      border: var(--border-sm);
+      border-radius: 8px;
+      padding: 10px;
+      margin: 8px 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 900;
+      line-height: 1.35;
+    }
+
+    .card-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      border-top: 2px dashed var(--ink);
+      padding-top: 6px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    /* Lv.3 炒股精准卡点小游戏 */
+    #stock-game {
+      flex: 1;
+      margin: 8px 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      border-radius: 10px;
+      padding: 12px;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    #stock-game.active { display: flex; }
+
+    .stock-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .stock-track-wrap {
+      position: relative;
+      height: 44px;
+      background-color: var(--white);
+      border: var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .stock-zone {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 900;
+      color: var(--white);
+    }
+
+    .zone-buy {
+      left: 14%;
+      width: 18%;
+      background-color: var(--green);
+      border-left: 2px solid var(--ink);
+      border-right: 2px solid var(--ink);
+    }
+
+    .zone-sell {
+      left: 68%;
+      width: 18%;
+      background-color: var(--red);
+      border-left: 2px solid var(--ink);
+      border-right: 2px solid var(--ink);
+    }
+
+    #stock-cursor {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 8px;
+      background-color: var(--ink);
+      border-left: 2px solid var(--gold);
+      border-right: 2px solid var(--gold);
+      left: 0%;
+      transform: translateX(-50%);
+    }
+
+    .stock-kline-deco {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 48px;
+      background-color: var(--white);
+      border: var(--border-sm);
+      border-radius: 6px;
+      padding: 6px;
+    }
+
+    .k-bar {
+      flex: 1;
+      background-color: var(--red);
+      border-radius: 2px 2px 0 0;
+    }
+
+    .k-bar.down { background-color: var(--green); }
+
+    /* Lv.4 3A 游戏 QTE 竞技场 */
+    #qte-arena {
+      position: relative;
+      flex: 1;
+      margin: 8px 0;
+      background-color: #18181C;
+      color: var(--white);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      border-radius: 10px;
+      overflow: hidden;
+      display: none;
+    }
+
+    #qte-arena.active { display: block; }
+
+    .qte-hud {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      justify-content: space-between;
+      font-family: monospace;
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--gold);
+      pointer-events: none;
+    }
+
+    .qte-target {
+      position: absolute;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background-color: var(--orange);
+      color: var(--white);
+      border: 3px solid var(--white);
+      box-shadow: 0 0 0 3px var(--ink);
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .qte-ring {
+      position: absolute;
+      inset: -8px;
+      border: 3px solid var(--gold);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .slack-hint {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: #FFF2EB;
+    }
+
+    /* 4.2 伪装工作视图（假 Excel 表格） */
+    #work-view {
+      flex: 1;
+      background-color: var(--white);
+      color: var(--ink);
+      display: none;
+      flex-direction: column;
+      cursor: pointer;
+    }
+
+    .excel-top {
+      background-color: var(--blue);
+      color: var(--white);
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 900;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .work-badge {
+      background-color: var(--gold);
+      color: var(--ink);
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 900;
+    }
+
+    .work-badge.active {
+      background-color: var(--green);
+      color: var(--white);
+    }
+
+    .excel-formula {
+      background-color: var(--bg);
+      border-bottom: var(--border-sm);
+      padding: 4px 8px;
+      font-family: monospace;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .excel-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-auto-rows: 1fr;
+    }
+
+    .excel-cell {
+      border-right: 1px solid #D0D0CC;
+      border-bottom: 1px solid #D0D0CC;
+      padding: 4px 6px;
+      font-size: 11px;
+      font-family: monospace;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .excel-cell.selected {
+      background-color: #DCEBFF;
+      outline: 2px solid var(--blue);
+      outline-offset: -2px;
+      font-weight: 900;
+    }
+
+    .work-hint {
+      background-color: var(--bg);
+      border-top: var(--border-sm);
+      padding: 6px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--blue);
+    }
+
+    /* 4.3 切屏硬直 / 带薪拉屎 局部遮罩（pointer-events: none） */
+    #switch-overlay, #restroom-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      pointer-events: none;
+    }
+
+    #switch-overlay.active, #restroom-overlay.active { display: flex; }
+
+    #switch-overlay {
+      background-color: rgba(17, 17, 17, 0.92);
+      color: var(--white);
+      gap: 10px;
+    }
+
+    .switch-bar-track {
+      width: 68%;
+      height: 12px;
+      background-color: #333333;
+      border: 2px solid var(--white);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    #switch-bar-fill {
+      height: 100%;
+      width: 0%;
+      background-color: var(--orange);
+    }
+
+    #restroom-overlay {
+      background-color: var(--green);
+      color: var(--white);
+      gap: 6px;
+      text-align: center;
+    }
+
+    /* =========================================================================
+       5. 底部 15%：拇指操作区
+       ========================================================================= */
+    #control-zone {
+      flex: 0 0 15%;
+      background-color: var(--bg);
+      border-top: var(--border);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #boss-key-btn {
+      flex: 1;
+      height: 100%;
+      border: var(--border);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      font-size: 16px;
+      font-weight: 900;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    #boss-key-btn.to-work { background-color: var(--blue); color: var(--white); }
+    #boss-key-btn.to-slack { background-color: var(--orange); color: var(--white); }
+
+    #boss-key-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px var(--ink);
+    }
+
+    #skill-btn {
+      flex: 0 0 36%;
+      height: 100%;
+      background-color: var(--green);
+      color: var(--white);
+      border: var(--border);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      font-size: 14px;
+      font-weight: 900;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 4px;
+    }
+
+    #skill-btn.unlocked { display: flex; }
+
+    #skill-btn.cooldown {
+      background-color: var(--surface);
+      color: var(--muted);
+      box-shadow: none;
+    }
+
+    #skill-btn:active:not(.cooldown) {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px var(--ink);
+    }
+
+    /* =========================================================================
+       6. 全局非阻塞特效层（严格 pointer-events: none）
+       ========================================================================= */
+    #gold-flash {
+      position: absolute;
+      inset: 0;
+      background-color: rgba(255, 184, 0, 0.35);
+      pointer-events: none;
+      opacity: 0;
+      z-index: 40;
+      transition: opacity 0.22s ease;
+    }
+
+    #gold-flash.active { opacity: 1; }
+
+    #float-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 45;
+    }
+
+    .float-pop {
+      position: absolute;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 3px 8px;
+      border: var(--border-sm);
+      border-radius: 6px;
+      box-shadow: var(--shadow-sm);
+      white-space: nowrap;
+      transform: translate(-50%, -50%);
+      animation: floatUp 0.72s ease-out forwards;
+    }
+
+    .float-slack { background-color: var(--white); color: var(--orange); }
+    .float-work { background-color: var(--white); color: var(--blue); }
+    .float-gold { background-color: var(--gold); color: var(--ink); }
+    .float-bad { background-color: var(--red); color: var(--white); }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.95); }
+      100% { opacity: 0; transform: translate(-50%, -145%) scale(1.05); }
+    }
+
+    #toast {
+      position: absolute;
+      bottom: 18%;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: var(--ink);
+      color: var(--white);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      z-index: 120;
+      pointer-events: none;
+      display: none;
+      white-space: nowrap;
+    }
+
+    #toast.active { display: block; }
+
+    /* =========================================================================
+       7. 全屏模态框（关闭时严格 display: none，绝不拦截点击）
+       ========================================================================= */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background-color: rgba(17, 17, 17, 0.84);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-backdrop.active { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-height: 94%;
+      overflow-y: auto;
+      background-color: var(--bg);
+      border: var(--border);
+      box-shadow: 6px 6px 0px #000000;
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .modal-title {
+      font-size: 20px;
+      font-weight: 900;
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .worldview-box {
+      background-color: var(--white);
+      border: var(--border-sm);
+      border-left: 6px solid var(--orange);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      font-weight: 600;
+    }
+
+    .intel-card {
+      background-color: var(--white);
+      border: var(--border-sm);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .intel-tag {
+      display: inline-block;
+      align-self: flex-start;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 900;
+      color: var(--white);
+      background-color: var(--blue);
+    }
+
+    .intel-tag.green { background-color: var(--green); }
+    .intel-tag.red { background-color: var(--red); }
+    .intel-tag.orange { background-color: var(--orange); }
+
+    .intel-title { font-size: 14px; font-weight: 900; }
+    .intel-desc { font-size: 12px; line-height: 1.5; font-weight: 600; color: #333330; }
+
+    .primary-btn {
+      width: 100%;
+      padding: 12px;
+      background-color: var(--orange);
+      color: var(--white);
+      border: var(--border);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    .primary-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px var(--ink);
+    }
+
+    .secondary-btn {
+      width: 100%;
+      padding: 10px;
+      background-color: var(--white);
+      color: var(--ink);
+      border: var(--border-sm);
+      border-radius: 8px;
+      box-shadow: var(--shadow-sm);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .secondary-btn:active {
+      transform: translate(1px, 1px);
+      box-shadow: none;
+    }
+
+    /* 黑市商店 */
+    .shop-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .shop-item {
+      background-color: var(--white);
+      border: var(--border-sm);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .shop-info { display: flex; flex-direction: column; gap: 3px; }
+    .shop-name-row { display: flex; align-items: center; gap: 6px; }
+    .shop-name { font-size: 13px; font-weight: 900; }
+    .pips { display: flex; gap: 3px; }
+    .pip { width: 8px; height: 8px; border: 1.5px solid var(--ink); border-radius: 2px; background-color: var(--white); }
+    .pip.filled { background-color: var(--orange); }
+    .shop-desc { font-size: 11px; color: var(--muted); font-weight: 600; }
+
+    .buy-btn {
+      flex-shrink: 0;
+      padding: 7px 10px;
+      background-color: var(--gold);
+      color: var(--ink);
+      border: var(--border-sm);
+      border-radius: 6px;
+      box-shadow: var(--shadow-sm);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .buy-btn:disabled {
+      background-color: var(--surface);
+      color: var(--muted);
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    /* 突发拷问弹窗（Lv.3+） */
+    .iq-bar-track {
+      width: 100%;
+      height: 10px;
+      background-color: #FFE4E4;
+      border: var(--border-sm);
+      border-radius: 5px;
+      overflow: hidden;
+    }
+
+    #iq-bar-fill {
+      height: 100%;
+      width: 100%;
+      background-color: var(--red);
+    }
+
+    .iq-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .iq-opt-btn {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      background-color: var(--white);
+      border: var(--border-sm);
+      box-shadow: var(--shadow-sm);
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .iq-opt-btn:active {
+      transform: translate(1px, 1px);
+      box-shadow: none;
+    }
+
+    /* 调参面板 */
+    .tune-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background-color: var(--white);
+      border: var(--border-sm);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .tune-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    /* 原版经典：摸鱼大师认证书 */
+    .cert-paper {
+      position: relative;
+      background-color: var(--white);
+      border: var(--border);
+      border-radius: 10px;
+      padding: 15px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cert-header {
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 8px;
+    }
+
+    .cert-kicker {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: var(--muted);
+    }
+
+    .cert-heading {
+      font-size: 19px;
+      font-weight: 900;
+      margin-top: 2px;
+    }
+
+    .cert-stamp {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 64px;
+      height: 64px;
+      border: 3px solid var(--red);
+      border-radius: 50%;
+      color: var(--red);
+      font-size: 12px;
+      font-weight: 900;
+      line-height: 1.15;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      transform: rotate(14deg);
+      pointer-events: none;
+      background-color: rgba(255, 255, 255, 0.88);
+    }
+
+    .cert-eval {
+      background-color: var(--bg);
+      border: var(--border-sm);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    .cert-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .cert-stat {
+      background-color: var(--bg);
+      border: var(--border-sm);
+      border-radius: 6px;
+      padding: 7px 9px;
+    }
+
+    .cert-stat-k { font-size: 10px; color: var(--muted); font-weight: 700; }
+    .cert-stat-v { font-size: 15px; font-weight: 900; margin-top: 2px; }
+
+    .cert-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+  
+body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#222226}
+.modal-card{max-width:460px;overscroll-behavior:contain}
+.modal-card>*,#pc-sidebar>*{flex-shrink:0}
+#control-zone{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+.hud-header{padding-top:max(7px,env(safe-area-inset-top))}
+#slack-view,#work-view,#scene-stage{touch-action:manipulation}
+@media(max-width:859px){
+#boss-key-btn span+span{display:none}
+#app-shell{padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
+}
+@media(max-height:660px){
+.hud-header{padding:4px 6px;gap:3px}
+#control-zone{padding:6px 8px}
+#screen-zone{padding:4px}
+.card-title{font-size:16px}
+.card-visual-box{padding:6px}
+#slack-view{gap:5px;padding:6px}
+#skill-btn{width:108px}
+}
+@media(min-width:540px) and (max-height:570px){
+#workspace-layout{padding:0;gap:8px}
+#app-shell{display:grid;grid-template-columns:46% 54%;grid-template-rows:1fr 23%;height:100dvh;border-radius:0}
+#screen-zone{grid-column:2;grid-row:1/3}
+#control-zone{grid-column:1;grid-row:2;gap:5px}
+#boss-key-btn,#skill-btn{font-size:13px;padding:2px}
+#boss-key-btn span+span{display:none}
+#skill-btn{width:96px}
+
+#app-shell{flex:1;max-width:none}
+.hud-header{font-size:11px}
+}
+
+@media(min-width:720px) and (min-height:571px){
+#app-shell{background:repeating-linear-gradient(0deg,#d7a679 0 31px,#c99464 32px 33px)}
+.hud-header{display:grid;grid-template-columns:minmax(310px,36%) 1fr;gap:4vw;align-items:center;padding:10px 4vw}
+.meters-grid{gap:2vw}
+.meter-label,.slack-hint,.card-tag,.card-footer{font-size:14px}
+.meter-track{height:11px}
+#env-zone{flex-basis:39%}
+#scene-stage{background:linear-gradient(#cfdce8 73%,#b4c3d1 73% 83%,#8a98a6 83%)}
+#screen-zone{flex-basis:50%;width:min(86vw,132vh);align-self:center;margin-top:-2vh;z-index:1;border-radius:17px;padding:clamp(8px,1.4vh,16px);box-shadow:0 7px #393939,0 12px 0 #1113}
+#control-zone{flex:1;justify-content:center;background:none;border:none;padding:14px 0 9px}
+#boss-key-btn{max-width:440px;max-height:76px}
+#skill-btn{max-height:76px}
+#slack-view{padding:1.5vh 2vw}
+.card-title{font-size:clamp(22px,3.4vh,42px);line-height:1.25}
+.card-sub{font-size:clamp(14px,1.9vh,22px)}
+.modal-card{max-width:560px;padding:24px;gap:16px}
+.modal-title{font-size:26px}
+.worldview-box,.intel-desc{font-size:15px}
+.sfx-callout{font-size:20px}
+#env-status-pill{bottom:2.6vh;font-size:13px}#sfx-left{left:14%}#sfx-right{right:14%}
+}
+</style>
+</head>
+<body>
+  <div id="workspace-layout">
+    <!-- ===================================================================
+         主游戏视口（自适应全屏）
+         =================================================================== -->
+    <div id="app-shell">
+      <!-- 顶部 35%：环境监控区 -->
+      <section id="env-zone">
+        <div class="hud-header">
+          <div class="hud-top-row">
+            <div class="rank-group">
+              <span id="rank-badge" class="rank-badge">Lv.1 摸鱼实习生</span>
+              <span id="combo-badge" class="combo-badge">x1.5</span>
+            </div>
+            <div class="hud-right">
+              <span id="coin-val" class="coin-pill">🪙 0</span>
+              <button id="mute-btn" class="icon-btn" type="button" title="音效开关">🔊</button>
+              <button id="tune-btn" class="icon-btn" type="button" title="手感调参">⚙</button>
+            </div>
+          </div>
+
+          <div id="meters-grid" class="meters-grid">
+            <div class="meter-item">
+              <div class="meter-label"><span>摸鱼进度</span><span id="slack-pct">0%</span></div>
+              <div class="meter-track"><div id="slack-fill" class="meter-fill"></div></div>
+            </div>
+            <div class="meter-item">
+              <div class="meter-label"><span>精神值</span><span id="sanity-pct">100%</span></div>
+              <div class="meter-track"><div id="sanity-fill" class="meter-fill"></div></div>
+            </div>
+            <div id="noise-item" class="meter-item">
+              <div class="meter-label"><span>工位动静</span><span id="noise-pct">0%</span></div>
+              <div class="meter-track"><div id="noise-fill" class="meter-fill"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="scene-stage">
+          <svg id="office-svg" viewBox="0 0 400 180" preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <pattern id="bay" patternTransform="scale(0.862069 1)" width="232" height="180" patternUnits="userSpaceOnUse">
+                <rect width="232" height="180" fill="#cfdce8"/>
+                <path d="M0 132H232V180H0" fill="#b4c3d1" stroke="#111" stroke-width="2"/>
+                <g stroke="#111" stroke-width="2.5">
+                  <rect x="13" y="13" width="206" height="88" fill="#a2d5f4"/>
+                  <path d="M14 85H42V61H67V74H115V50H148V80H190V64H218V100H14" fill="#79abc9" stroke="none"/>
+                  <path d="M116 14V101M14 35H218" fill="none"/>
+                  <path d="M20 98h65v40H20z" fill="#475260"/>
+                  <path d="M53 138v10m-16 0h32" stroke-width="5"/>
+                  <path d="M155 123q-35-10-24-24 19 0 24 24-4-43 13-41 11 13-13 41 29-32 31-13 0 12-31 13" fill="#00994d"/>
+                  <path d="M139 123h32l-5 24h-22z" fill="#ff8840"/>
+                  <path d="M0 150H232V180H0" fill="#8a98a6"/>
+                </g>
+              </pattern>
+            </defs>
+            <rect x="-3000" width="6400" height="180" fill="url(#bay)"/>
+            <svg width="400" height="180" overflow="hidden">
+            <rect x="0" y="0" width="400" height="180" fill="#CFDCE8" />
+            <rect x="0" y="132" width="400" height="48" fill="#B4C3D1" />
+            <line x1="0" y1="132" x2="400" y2="132" stroke="#111111" stroke-width="2.5" />
+            <rect x="120" y="14" width="160" height="118" fill="#EAF2F9" stroke="#111111" stroke-width="2.5" />
+            <line x1="200" y1="14" x2="200" y2="132" stroke="#111111" stroke-width="2" />
+
+            <!-- 老板剪影 -->
+            <g id="boss-group" transform="translate(200, 94) scale(0.42)">
+              <rect x="-26" y="10" width="52" height="64" rx="8" fill="#111111" />
+              <polygon points="-8,14 8,14 4,48 0,56 -4,48" fill="#E52521" />
+              <circle cx="0" cy="-14" r="22" fill="#111111" />
+              <circle id="boss-eye-l" cx="-8" cy="-16" r="4" fill="#FFFFFF" />
+              <circle id="boss-eye-r" cx="8" cy="-16" r="4" fill="#FFFFFF" />
+            </g>
+
+            <!-- 卷王同事（Lv.3+ 从右侧探头） -->
+            <g id="colleague-group" transform="translate(460, 114)">
+              <rect x="-22" y="12" width="44" height="54" rx="6" fill="#004EA2" stroke="#111111" stroke-width="2.5" />
+              <circle cx="0" cy="-10" r="19" fill="#F5F4EF" stroke="#111111" stroke-width="2.5" />
+              <rect x="-13" y="-16" width="10" height="7" fill="#111111" />
+              <rect x="3" y="-16" width="10" height="7" fill="#111111" />
+              <line x1="-3" y1="-12" x2="3" y2="-12" stroke="#111111" stroke-width="2" />
+            </g>
+
+            <!-- 工位隔板 -->
+            <rect x="0" y="150" width="400" height="30" fill="#8A98A6" stroke="#111111" stroke-width="2.5" />
+          </svg></svg>
+
+          <!-- Lv.5 眼罩迷雾 -->
+          <div id="fog-overlay">
+            <div style="font-size:15px;font-weight:900;">😴 眼罩遮蔽视野中</div>
+            <div style="font-size:11px;font-weight:700;opacity:0.9;">按住此处（PC 按住 Shift）抬头偷看老板</div>
+          </div>
+
+          <div id="warning-frame"></div>
+          <div id="sfx-left" class="sfx-callout">哒…哒…</div>
+          <div id="sfx-right" class="sfx-callout">老板靠近！</div>
+
+          <div id="suspicion-bar-wrap">
+            <div class="sus-header">
+              <span id="sus-title">老板巡视中 · 怀疑值</span>
+              <span id="sus-pct">0%</span>
+            </div>
+            <div class="sus-track"><div id="sus-fill"></div></div>
+          </div>
+
+          <div id="env-status-pill">安全 · 放心摸鱼</div>
+        </div>
+      </section>
+
+      <!-- 中部 50%：工位屏幕操作区 -->
+      <section id="screen-zone">
+        <div id="monitor-inner">
+          <!-- 摸鱼视图 -->
+          <div id="slack-view">
+            <div class="slack-top-bar">
+              <span id="slack-app-badge" class="app-pill">刷短视频</span>
+              <span id="slack-mult-badge" class="mult-pill">连击 x1.0</span>
+            </div>
+
+            <!-- 通用摸鱼卡片（Lv.1 / Lv.2 / Lv.5） -->
+            <div id="slack-card">
+              <div class="card-header-row">
+                <span id="card-tag" class="card-tag"># 职场摸鱼</span>
+                <span id="card-meta" style="font-size:11px;font-weight:800;color:var(--muted);">推荐</span>
+              </div>
+              <div class="card-visual-box">
+                <div id="card-title" class="card-title">如何用一张空白表格在工位优雅坐满八小时</div>
+                <div id="card-sub" class="card-sub">点击屏幕任意位置即可刷视频赚取摸鱼币</div>
+              </div>
+              <div class="card-footer">
+                <span id="card-left">@摸鱼观察员</span>
+                <span id="card-right">♥ 1.2w</span>
+              </div>
+            </div>
+
+            <!-- Lv.3 炒股精准卡点小游戏 -->
+            <div id="stock-game">
+              <div class="stock-header">
+                <span>📈 摸鱼科技 (600888)</span>
+                <span id="stock-status" style="color:var(--green);">等待精准点位</span>
+              </div>
+              <div id="stock-kline" class="stock-kline-deco"></div>
+              <div class="stock-track-wrap">
+                <div class="stock-zone zone-buy">抄底</div>
+                <div class="stock-zone zone-sell">逃顶</div>
+                <div id="stock-cursor"></div>
+              </div>
+              <div style="font-size:11px;font-weight:800;text-align:center;color:var(--muted);">
+                游标进入【绿/红区间】时点击屏幕高额获利，点空套牢倒扣进度！
+              </div>
+            </div>
+
+            <!-- Lv.4 3A 游戏 QTE 竞技场 -->
+            <div id="qte-arena">
+              <div class="qte-hud">
+                <span>BOSS战 · 极速连招</span>
+                <span id="qte-score">连招: 0</span>
+              </div>
+              <div id="qte-layer" style="position:absolute;inset:0;"></div>
+            </div>
+
+            <div id="slack-hint" class="slack-hint">点击屏幕摸鱼（PC 按 J / K / ↑ / ↓）</div>
+          </div>
+
+          <!-- 伪装工作视图（假 Excel） -->
+          <div id="work-view">
+            <div class="excel-top">
+              <span>Q4业绩复盘报表_最终版.xlsx</span>
+              <span id="work-state-badge" class="work-badge">发呆中</span>
+            </div>
+            <div id="excel-formula" class="excel-formula">fx =SUM(A1:C5) * 1.15</div>
+            <div id="excel-grid" class="excel-grid"></div>
+            <div class="work-hint">老板盯梢时请持续点击表格假装干活（PC 按任意字母键）</div>
+          </div>
+
+          <!-- 切屏硬直遮罩 -->
+          <div id="switch-overlay">
+            <div id="switch-title" style="font-size:16px;font-weight:900;">正在切回工作表格...</div>
+            <div class="switch-bar-track"><div id="switch-bar-fill"></div></div>
+          </div>
+
+          <!-- 带薪拉屎无敌遮罩 -->
+          <div id="restroom-overlay">
+            <div style="font-size:24px;font-weight:900;">🚽 带薪拉屎中</div>
+            <div style="font-size:13px;font-weight:700;">无敌状态 · 免疫本次巡逻并恢复精神值</div>
+            <div id="restroom-sec" style="font-size:16px;font-weight:900;margin-top:4px;">剩余 4.5s</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 底部 15%：拇指操作区 -->
+      <section id="control-zone">
+        <button id="boss-key-btn" class="to-work" type="button">
+          <span id="boss-key-label">老板键：切回工作</span>
+          <span style="font-size:10px;opacity:0.9;">快捷键 Space / Tab</span>
+        </button>
+
+        <button id="skill-btn" type="button">
+          <span>🚽 带薪拉屎</span>
+          <span id="skill-sub" style="font-size:10px;">就绪 (E)</span>
+        </button>
+      </section>
+
+      <!-- 全局非阻塞特效层 -->
+      <div id="gold-flash"></div>
+      <div id="float-layer"></div>
+      <div id="toast"></div>
+
+      <!-- 开局欢迎弹窗 -->
+      <div id="start-modal" class="modal-backdrop active">
+        <div class="modal-card">
+          <div class="modal-title">摸鱼大师：职场逆袭</div>
+          <div class="worldview-box">
+            在这个反常识的职场世界里，努力工作没有回报——唯有在老板眼皮底下摸鱼才能赚取<strong>「摸鱼币」</strong>、升级黑市外设、一路晋升成为传说中的<strong>【摸鱼大师】</strong>！
+          </div>
+          <div class="intel-card">
+            <span class="intel-tag orange">核心玩法</span>
+            <div class="intel-desc">
+              1. <strong>摸鱼晋升：</strong>完成本关摸鱼玩法涨满进度，同时维持精神值不归零。<br />
+              2. <strong>极限切屏：</strong>老板靠近时按【老板键】切回表格并敲字伪装；到达前 0.35s 极限切屏触发 <strong>3倍金币暴击</strong>！<br />
+              3. <strong>黑市成长：</strong>每关结束用摸鱼币买外设，迎接更离谱的高级关卡。
+            </div>
+          </div>
+          <button id="start-btn" class="primary-btn" type="button">开始摸鱼</button>
+        </div>
+      </div>
+
+      <!-- 战前情报卡弹窗（每关开始前弹出） -->
+      <div id="intel-modal" class="modal-backdrop">
+        <div class="modal-card">
+          <div id="intel-title" class="modal-title" style="font-size:18px;">战前情报卡</div>
+          <div id="intel-body" style="display:flex;flex-direction:column;gap:8px;"></div>
+          <button id="intel-confirm-btn" class="primary-btn" type="button">明白，开始本关</button>
+        </div>
+      </div>
+
+      <!-- 摸鱼黑市商店 -->
+      <div id="shop-modal" class="modal-backdrop">
+        <div class="modal-card">
+          <div class="modal-title" style="font-size:19px;">🛒 摸鱼黑市</div>
+          <div id="shop-subtitle" style="text-align:center;font-size:12px;font-weight:800;color:var(--blue);"></div>
+          <div style="text-align:center;font-size:14px;font-weight:900;">当前余额：<span id="shop-coins">🪙 0</span></div>
+          <div id="shop-list" class="shop-list"></div>
+          <button id="next-level-btn" class="primary-btn" type="button">进入下一关 →</button>
+        </div>
+      </div>
+
+      <!-- Lv.3+ 老板突发拷问弹窗 -->
+      <div id="interrogate-modal" class="modal-backdrop">
+        <div class="modal-card">
+          <div class="modal-title" style="font-size:17px;color:var(--red);">⚠️ 老板突发拷问！</div>
+          <div class="iq-bar-track"><div id="iq-bar-fill"></div></div>
+          <div id="iq-question" class="worldview-box" style="border-left-color:var(--red);font-weight:900;"></div>
+          <div id="iq-options" class="iq-options"></div>
+        </div>
+      </div>
+
+      <!-- ⚙ 手感调参面板 -->
+      <div id="tuning-modal" class="modal-backdrop">
+        <div class="modal-card">
+          <div class="modal-title" style="font-size:18px;">⚙ 手感调参面板</div>
+          <div class="tune-row">
+            <div class="tune-label"><span>基础切屏硬直</span><span id="val-switch">0.25s</span></div>
+            <input id="range-switch" type="range" min="0.10" max="0.45" step="0.01" value="0.25" />
+          </div>
+          <div class="tune-row">
+            <div class="tune-label"><span>老板预警倍率</span><span id="val-warn">1.0x</span></div>
+            <input id="range-warn" type="range" min="0.6" max="1.6" step="0.1" value="1.0" />
+          </div>
+          <div class="tune-row">
+            <div class="tune-label"><span>工位噪音敏感度</span><span id="val-noise">1.0x</span></div>
+            <input id="range-noise" type="range" min="0.4" max="1.8" step="0.1" value="1.0" />
+          </div>
+          <button id="tune-close-btn" class="primary-btn" type="button">保存并返回</button>
+        </div>
+      </div>
+
+      <!-- 摸鱼大师认证书（结算分享卡） -->
+      <div id="cert-modal" class="modal-backdrop">
+        <div class="modal-card">
+          <div class="cert-paper">
+            <div id="cert-stamp" class="cert-stamp">摸鱼<br />大师</div>
+            <div class="cert-header">
+              <div class="cert-kicker">OFFICIAL SLACKER CERTIFICATE</div>
+              <div id="cert-heading" class="cert-heading">摸鱼大师认证书</div>
+            </div>
+            <div id="cert-eval" class="cert-eval"></div>
+            <div class="cert-grid">
+              <div class="cert-stat"><div class="cert-stat-k">最高职级</div><div id="c-rank" class="cert-stat-v">Lv.1</div></div>
+              <div class="cert-stat"><div class="cert-stat-k">累计摸鱼币</div><div id="c-coins" class="cert-stat-v">🪙 0</div></div>
+              <div class="cert-stat"><div class="cert-stat-k">极限卡点次数</div><div id="c-perfect" class="cert-stat-v">0 次</div></div>
+              <div class="cert-stat"><div class="cert-stat-k">最高连击</div><div id="c-combo" class="cert-stat-v">0 连击</div></div>
+            </div>
+          </div>
+          <div class="cert-btn-row">
+            <button id="download-cert-btn" class="secondary-btn" type="button">保存战绩图 (PNG)</button>
+            <button id="copy-cert-btn" class="secondary-btn" type="button">复制战绩文案</button>
+          </div>
+          <button id="restart-btn" class="primary-btn" type="button">再来一局</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         PC 端专属右侧栏（>= 860px 自动显示）
+         =================================================================== -->
+    
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      /* =======================================================================
+         1. Web Audio API 合成音效器
+         ======================================================================= */
+      class SoundFX {
+        constructor() {
+          this.ctx = null;
+          this.muted = false;
+        }
+        unlock() {
+          try {
+            if (!this.ctx) {
+              const AC = window.AudioContext || window.webkitAudioContext;
+              if (AC) this.ctx = new AC();
+            }
+            if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+          } catch (e) {}
+        }
+        tone(f1, f2, type, dur, vol) {
+          if (this.muted) return;
+          try {
+            this.unlock();
+            if (!this.ctx) return;
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = type || 'triangle';
+            osc.frequency.setValueAtTime(f1, now);
+            if (f2) osc.frequency.exponentialRampToValueAtTime(Math.max(20, f2), now + dur);
+            gain.gain.setValueAtTime(vol || 0.1, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + dur);
+          } catch (e) {}
+        }
+        tap() { this.tone(540, 760, 'triangle', 0.055, 0.08); }
+        type() { this.tone(260 + Math.random() * 140, 120, 'square', 0.035, 0.05); }
+        whoosh() { this.tone(360, 150, 'sine', 0.11, 0.1); }
+        step() { this.tone(145, 65, 'triangle', 0.09, 0.14); }
+        bad() { this.tone(180, 90, 'sawtooth', 0.18, 0.12); }
+        perfect() {
+          this.tone(660, 880, 'triangle', 0.09, 0.12);
+          setTimeout(() => this.tone(880, 1320, 'triangle', 0.15, 0.12), 70);
+        }
+        flush() {
+          this.tone(440, 220, 'sine', 0.18, 0.12);
+          setTimeout(() => this.tone(520, 780, 'triangle', 0.2, 0.1), 150);
+        }
+        win() {
+          [523, 659, 784, 1046].forEach((f, i) => {
+            setTimeout(() => this.tone(f, f * 1.02, 'triangle', 0.16, 0.11), i * 85);
+          });
+        }
+        lose() { this.tone(250, 70, 'sawtooth', 0.42, 0.14); }
+      }
+      const sfx = new SoundFX();
+
+      /* =======================================================================
+         2. 5 关职级配置、战前情报卡与黑市商店
+         ======================================================================= */
+      const LEVELS = [
+        {
+          lv: 1, rank: 'Lv.1 摸鱼实习生', app: '刷短视频', modeType: 'CARD',
+          safeMin: 3.8, safeMax: 5.8, warnBase: 1.75, dangerMin: 2.0, dangerMax: 3.0,
+          gain: 5.5, coins: 12, sanityDrain: 5.5, susRate: 34,
+          hasNoise: false, colleague: false, fakeout: 0, interrogate: false, fog: false, silentBoss: 0,
+          intel: [
+            { tag: '本关玩法', cls: 'orange', title: '📱 刷短视频入门', desc: '点击或上滑屏幕刷视频，涨满 100% 摸鱼进度即可晋升。注意顶部老板动向，及时按【老板键】切回工作表格并点击假装敲字！' }
+          ],
+          cards: [
+            { tag: '# 职场日常', meta: '1.2w赞', title: '如何用一张空白表格在工位优雅坐满八小时', sub: '点击屏幕刷下一条视频', l: '@摸鱼观察员', r: '♥ 1.2w' },
+            { tag: '# 萌宠治愈', meta: '4.6w赞', title: '小猫每天睡18小时，为什么它没有KPI', sub: '已加入摸鱼收藏夹', l: '@猫猫教主', r: '♥ 4.6w' },
+            { tag: '# 电子榨菜', meta: '6.7w赞', title: '十分钟看完一部其实只需要两分钟的电影', sub: '播放进度 88%', l: '@速看电影', r: '♥ 6.7w' }
+          ]
+        },
+        {
+          lv: 2, rank: 'Lv.2 带薪拉屎专员', app: '逛购物软件', modeType: 'CARD',
+          safeMin: 3.2, safeMax: 5.0, warnBase: 1.55, dangerMin: 2.2, dangerMax: 3.2,
+          gain: 4.8, coins: 18, sanityDrain: 7.0, susRate: 40,
+          hasNoise: true, colleague: false, fakeout: 0, interrogate: false, fog: false, silentBoss: 0,
+          intel: [
+            { tag: '新增机制', cls: 'red', title: '🔊 工位动静（噪音槽）', desc: '顶部新增【工位动静】槽！短时间内疯狂连点会让动静飙升，满 100% 会直接惊动老板提前巡逻。控制手速节奏，噪音就会快速回落。' },
+            { tag: '本关玩法', cls: 'orange', title: '🛍️ 逛购物软件', desc: '在控制动静的前提下优雅比价凑单，攒够摸鱼币去黑市买「降噪静音垫」！' }
+          ],
+          cards: [
+            { tag: '限时秒杀', meta: '已加购', title: '9.9元办公室防窥膜：侧看全黑，正看也护眼', sub: '控制点击节奏，别让鼠标声太大', l: '月销 10万+', r: '¥9.9' },
+            { tag: '凑单满减', meta: '省 ¥30', title: '工位隐藏零食大礼包（静音包装不掉渣）', sub: '满 100 减 50 进行中', l: '回头客 8k', r: '¥24.9' },
+            { tag: '好物推荐', meta: '热销榜', title: '人体工学午睡枕：趴着睡也能假装看文件', sub: '点击加入购物车', l: '好评 99%', r: '¥39.0' }
+          ]
+        },
+        {
+          lv: 3, rank: 'Lv.3 薪水小偷', app: '炒股看盘', modeType: 'STOCK',
+          safeMin: 2.8, safeMax: 4.5, warnBase: 1.45, dangerMin: 2.3, dangerMax: 3.4,
+          gain: 11.0, coins: 28, sanityDrain: 8.5, susRate: 46,
+          hasNoise: true, colleague: true, fakeout: 0, interrogate: true, fog: false, silentBoss: 0,
+          intel: [
+            { tag: '本关小游戏', cls: 'orange', title: '📈 炒股精准卡点', desc: '屏幕出现往复移动的 K 线游标，必须在【绿色抄底区】或【红色逃顶区】内点击才能高额涨进度；点空会直接套牢倒扣进度！' },
+            { tag: '新绝学解锁', cls: 'green', title: '🚽 主动技能：带薪拉屎', desc: '危急时刻点击底部【带薪拉屎】（PC 按 E），进入 4.5 秒无敌状态，免疫本次巡逻并持续恢复精神值（冷却 25 秒）。' },
+            { tag: '新威胁', cls: 'red', title: '👀 卷王同事与老板拷问', desc: '巡视中若老板提问，1.8 秒内点击答案或按对应数字键。卷王会突然从右侧探头偷窥，若你在摸鱼会瞬间飙升怀疑值！' }
+          ]
+        },
+        {
+          lv: 4, rank: 'Lv.4 摸鱼宗师', app: '打 3A 游戏', modeType: 'QTE',
+          safeMin: 2.4, safeMax: 4.0, warnBase: 1.35, dangerMin: 2.5, dangerMax: 3.6,
+          gain: 10.5, coins: 38, sanityDrain: 10.0, susRate: 52,
+          hasNoise: true, colleague: true, fakeout: 0.42, interrogate: true, fog: false, silentBoss: 0,
+          intel: [
+            { tag: '本关小游戏', cls: 'orange', title: '🎮 3A 游戏 QTE', desc: '屏幕随机位置刷出倒计时 QTE 圆圈，限时内点击（PC 可按对应字母键）即可高额涨进度；漏点会触发“角色阵亡”飙升噪音与怀疑值！' },
+            { tag: '老板升级', cls: 'red', title: '🔄 回马枪 & 突发拷问', desc: '老板离开时可能突然杀回！巡视期间还可能弹出 1.8 秒【突发拷问】，必须选对敷衍话术，选错或超时怀疑值暴涨！' }
+          ]
+        },
+        {
+          lv: 5, rank: 'Lv.5 摸鱼之神', app: '戴眼罩睡觉 / 刷招聘', modeType: 'CARD',
+          safeMin: 2.0, safeMax: 3.4, warnBase: 1.25, dangerMin: 2.6, dangerMax: 3.7,
+          gain: 4.5, coins: 50, sanityDrain: 11.5, susRate: 58,
+          hasNoise: true, colleague: true, fakeout: 0.50, interrogate: true, fog: true, silentBoss: 0.40,
+          intel: [
+            { tag: '终极考验', cls: 'red', title: '😴 眼罩迷雾视野', desc: '摸鱼时顶部环境区会被迷雾完全遮蔽！你必须按住顶部区域（PC 按住 Shift）主动抬头才能看清老板位置。' },
+            { tag: '致命威胁', cls: 'red', title: '👟 软底鞋静音突袭', desc: '老板有概率穿软底鞋静音靠近——没有红框和拟声词预警，只能靠抬头看人影判断！通关即加冕【摸鱼大师】！' }
+          ],
+          cards: [
+            { tag: 'HR 秒回', meta: '高匹配', title: '双休不加班 · 薪资翻倍 · 随时可摸鱼', sub: '记得定时按住顶部抬头看老板！', l: '月薪 50K', r: '立即沟通' },
+            { tag: '闭目养神', meta: '禅定中', title: '在老板眼皮底下进入深度回血模式', sub: '小心老板穿软底鞋静音突袭', l: '精神力爆棚', r: 'Zzz...' },
+            { tag: '猎头直推', meta: '急招', title: '竞品大厂挖人：入职即配人体工学躺椅', sub: '点击发送简历', l: '18薪+期权', r: '已收藏' }
+          ]
+        }
+      ];
+
+      const SHOP_ITEMS = [
+        { id: 'ssd', name: '高速固态硬盘', max: 3, costs: [45, 110, 200], desc: '大幅缩短切屏硬直时间' },
+        { id: 'mirror', name: '桌面广角小镜子', max: 3, costs: [45, 105, 195], desc: '延长老板靠近前的预警时间' },
+        { id: 'film', name: '高配防窥膜', max: 3, costs: [50, 115, 210], desc: '降低老板巡视时的怀疑值增速' },
+        { id: 'keyboard', name: '青轴机械键盘', max: 2, costs: [60, 150], desc: '提升假装打字消除怀疑值的效率' },
+        { id: 'pad', name: '降噪静音垫', max: 3, costs: [45, 100, 185], desc: '降低操作产生的工位动静（噪音）增速' }
+      ];
+
+      const INTERROGATIONS = [
+        { q: '老板：“Q4 复盘表你做完发我了吗？”', opts: [
+          { t: '正在导出最终版，30秒内发您邮箱！', ok: true },
+          { t: '啊？我以为是下周交呢…', ok: false },
+          { t: '我正在看股票行情，等会儿做', ok: false }
+        ]},
+        { q: '老板：“你刚才屏幕一闪，在看什么呢？”', opts: [
+          { t: '我在切换数据透视表，电脑有点卡', ok: true },
+          { t: '随便刷了两眼短视频放松下', ok: false },
+          { t: '刚打完一把 Boss 战', ok: false }
+        ]},
+        { q: '老板：“这个核心指标怎么比上周低了？”', opts: [
+          { t: '我刚排查出是统计口径差异，正在修正', ok: true },
+          { t: '不知道啊，我随便填的数字', ok: false },
+          { t: '大概是公司业务不行了吧', ok: false }
+        ]}
+      ];
+
+      /* =======================================================================
+         3. 游戏核心状态与调参配置
+         ======================================================================= */
+      const tuning = {
+        baseSwitch: 0.25,
+        warnMult: 1.0,
+        noiseSens: 1.0
+      };
+
+      const state = {
+        running: false,
+        pausedForModal: false,
+        levelIdx: 0,
+        coins: 0,
+        totalCoins: 0,
+        progress: 0,
+        sanity: 100,
+        suspicion: 0,
+        noise: 0,
+        combo: 0,
+        maxCombo: 0,
+        perfectDodges: 0,
+        cardIdx: 0,
+
+        mode: 'SLACKING', // SLACKING | SWITCHING | WORKING | RESTROOM
+        switchTarget: 'WORKING',
+        switchLeft: 0,
+        switchTotal: 0.25,
+        lastWorkMs: 0,
+
+        restroomLeft: 0,
+        restroomCd: 0,
+
+        bossState: 'SAFE', // SAFE | WARNING | DANGER | LEAVE
+        bossTimer: 4.0,
+        bossFakeoutUsed: false,
+        bossSilentThisTurn: false,
+        bossInterrogatedThisTurn: false,
+        stepAccum: 0,
+
+        colState: 'IDLE',
+        colTimer: 6.0,
+
+        // Lv.3 炒股状态
+        stockPos: 50,
+        stockDir: 1,
+
+        // Lv.4 QTE 状态
+        qteList: [],
+        qteSpawnTimer: 1.0,
+        qteHits: 0,
+
+        // Lv.3+ 拷问状态
+        iqActive: false,
+        iqTimer: 0,
+        iqMax: 1.8,
+
+        // Lv.5 抬头偷看
+        peeking: false,
+
+        upgrades: { ssd: 0, mirror: 0, film: 0, keyboard: 0, pad: 0 }
+      };
+
+      /* =======================================================================
+         4. DOM 引用集中获取
+         ======================================================================= */
+      const $ = id => document.getElementById(id);
+      const el = {
+        rankBadge: $('rank-badge'),
+        comboBadge: $('combo-badge'),
+        coinVal: $('coin-val'),
+        muteBtn: $('mute-btn'),
+        tuneBtn: $('tune-btn'),
+        metersGrid: $('meters-grid'),
+        slackPct: $('slack-pct'),
+        slackFill: $('slack-fill'),
+        sanityPct: $('sanity-pct'),
+        sanityFill: $('sanity-fill'),
+        noiseItem: $('noise-item'),
+        noisePct: $('noise-pct'),
+        noiseFill: $('noise-fill'),
+
+        sceneStage: $('scene-stage'),
+        bossGroup: $('boss-group'),
+        bossEyeL: $('boss-eye-l'),
+        bossEyeR: $('boss-eye-r'),
+        colGroup: $('colleague-group'),
+        fogOverlay: $('fog-overlay'),
+        warningFrame: $('warning-frame'),
+        sfxLeft: $('sfx-left'),
+        sfxRight: $('sfx-right'),
+        susWrap: $('suspicion-bar-wrap'),
+        susTitle: $('sus-title'),
+        susPct: $('sus-pct'),
+        susFill: $('sus-fill'),
+        envPill: $('env-status-pill'),
+
+        slackView: $('slack-view'),
+        slackAppBadge: $('slack-app-badge'),
+        slackMultBadge: $('slack-mult-badge'),
+        slackCard: $('slack-card'),
+        cardTag: $('card-tag'),
+        cardMeta: $('card-meta'),
+        cardTitle: $('card-title'),
+        cardSub: $('card-sub'),
+        cardLeft: $('card-left'),
+        cardRight: $('card-right'),
+        slackHint: $('slack-hint'),
+
+        stockGame: $('stock-game'),
+        stockStatus: $('stock-status'),
+        stockKline: $('stock-kline'),
+        stockCursor: $('stock-cursor'),
+
+        qteArena: $('qte-arena'),
+        qteScore: $('qte-score'),
+        qteLayer: $('qte-layer'),
+
+        workView: $('work-view'),
+        workBadge: $('work-state-badge'),
+        excelFormula: $('excel-formula'),
+        excelGrid: $('excel-grid'),
+
+        switchOverlay: $('switch-overlay'),
+        switchTitle: $('switch-title'),
+        switchBarFill: $('switch-bar-fill'),
+        restroomOverlay: $('restroom-overlay'),
+        restroomSec: $('restroom-sec'),
+
+        bossKeyBtn: $('boss-key-btn'),
+        bossKeyLabel: $('boss-key-label'),
+        skillBtn: $('skill-btn'),
+        skillSub: $('skill-sub'),
+
+        goldFlash: $('gold-flash'),
+        floatLayer: $('float-layer'),
+        toast: $('toast'),
+
+        startModal: $('start-modal'),
+        startBtn: $('start-btn'),
+        intelModal: $('intel-modal'),
+        intelTitle: $('intel-title'),
+        intelBody: $('intel-body'),
+        intelConfirmBtn: $('intel-confirm-btn'),
+        shopModal: $('shop-modal'),
+        shopSubtitle: $('shop-subtitle'),
+        shopCoins: $('shop-coins'),
+        shopList: $('shop-list'),
+        nextLevelBtn: $('next-level-btn'),
+
+        iqModal: $('interrogate-modal'),
+        iqBarFill: $('iq-bar-fill'),
+        iqQuestion: $('iq-question'),
+        iqOptions: $('iq-options'),
+
+        tuneModal: $('tuning-modal'),
+        rangeSwitch: $('range-switch'),
+        rangeWarn: $('range-warn'),
+        rangeNoise: $('range-noise'),
+        valSwitch: $('val-switch'),
+        valWarn: $('val-warn'),
+        valNoise: $('val-noise'),
+        tuneCloseBtn: $('tune-close-btn'),
+
+        certModal: $('cert-modal'),
+        certStamp: $('cert-stamp'),
+        certHeading: $('cert-heading'),
+        certEval: $('cert-eval'),
+        cRank: $('c-rank'),
+        cCoins: $('c-coins'),
+        cPerfect: $('c-perfect'),
+        cCombo: $('c-combo'),
+        downloadCertBtn: $('download-cert-btn'),
+        copyCertBtn: $('copy-cert-btn'),
+        restartBtn: $('restart-btn'),
+
+      };
+
+      /* =======================================================================
+         5. 数值公式与辅助工具
+         ======================================================================= */
+      const getLevel = () => LEVELS[state.levelIdx];
+      const isRestroomUnlocked = () => state.levelIdx >= 2; // Lv.3 解锁
+      const getSwitchSec = () => Math.max(0.05, tuning.baseSwitch - state.upgrades.ssd * 0.06);
+      const getWarnSec = () => (getLevel().warnBase + state.upgrades.mirror * 0.30) * tuning.warnMult;
+      const getSusMult = () => [1.0, 0.78, 0.58, 0.40][state.upgrades.film];
+      const getKeyHeal = () => [20, 36, 54][state.upgrades.keyboard];
+      const getNoiseMult = () => [1.0, 0.75, 0.55, 0.38][state.upgrades.pad] * tuning.noiseSens;
+      const getComboMult = () => [1.0, 1.5, 2.0, 3.0][Math.min(3, state.combo)];
+
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.add('active');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.toast.classList.remove('active'), 1900);
+      }
+
+      function spawnFloat(text, cls, x, y) {
+        const rect = $('app-shell').getBoundingClientRect();
+        const div = document.createElement('div');
+        div.className = `float-pop ${cls}`;
+        div.textContent = text;
+        const px = x ? (x - rect.left) : rect.width * 0.5;
+        const py = y ? (y - rect.top) : rect.height * 0.55;
+        div.style.left = Math.max(46, Math.min(rect.width - 46, px)) + 'px';
+        div.style.top = Math.max(70, Math.min(rect.height - 70, py)) + 'px';
+        el.floatLayer.appendChild(div);
+        setTimeout(() => div.remove(), 720);
+      }
+
+      function addNoise(amount) {
+        if (!getLevel().hasNoise) return;
+        state.noise = Math.min(100, state.noise + amount * getNoiseMult());
+        if (state.noise >= 100) {
+          state.noise = 30;
+          sfx.bad();
+          showToast('🔊 动静太大，惊动老板提前巡逻！');
+          if (state.bossState === 'SAFE') {
+            setBossState('WARNING');
+          }
+        }
+      }
+
+      /* =======================================================================
+         6. 假 Excel 表格与摸鱼子界面渲染
+         ======================================================================= */
+      let excelCells = [];
+      let selectedCell = 0;
+
+      function buildExcel() {
+        el.excelGrid.innerHTML = '';
+        excelCells = [];
+        ['项目模块', 'Q4预算', '达成率'].forEach(h => {
+          const d = document.createElement('div');
+          d.className = 'excel-cell';
+          d.style.backgroundColor = '#E7E6DF';
+          d.style.fontWeight = '900';
+          d.textContent = h;
+          el.excelGrid.appendChild(d);
+        });
+        for (let i = 0; i < 15; i++) {
+          const d = document.createElement('div');
+          d.className = 'excel-cell';
+          d.textContent = i % 3 === 0 ? `核心指标_${Math.floor(i / 3) + 1}` : (Math.floor(Math.random() * 8000) + 1000);
+          el.excelGrid.appendChild(d);
+          excelCells.push(d);
+        }
+        selectCell(0);
+      }
+
+      function selectCell(idx) {
+        if (excelCells[selectedCell]) excelCells[selectedCell].classList.remove('selected');
+        selectedCell = idx % excelCells.length;
+        if (excelCells[selectedCell]) excelCells[selectedCell].classList.add('selected');
+      }
+
+      function renderStockKline() {
+        el.stockKline.innerHTML = '';
+        for (let i = 0; i < 16; i++) {
+          const b = document.createElement('div');
+          b.className = 'k-bar' + (Math.random() > 0.55 ? ' down' : '');
+          b.style.height = (25 + Math.random() * 75) + '%';
+          el.stockKline.appendChild(b);
+        }
+      }
+
+      function setupSlackModeUI() {
+        const lv = getLevel();
+        el.slackAppBadge.textContent = lv.app;
+        el.slackMultBadge.textContent = `连击 x${getComboMult().toFixed(1)}`;
+
+        el.slackCard.style.display = lv.modeType === 'CARD' ? 'flex' : 'none';
+        el.stockGame.classList.toggle('active', lv.modeType === 'STOCK');
+        el.qteArena.classList.toggle('active', lv.modeType === 'QTE');
+
+        if (lv.modeType === 'CARD') {
+          const c = lv.cards[state.cardIdx % lv.cards.length];
+          el.cardTag.textContent = c.tag;
+          el.cardMeta.textContent = c.meta;
+          el.cardTitle.textContent = c.title;
+          el.cardSub.textContent = c.sub;
+          el.cardLeft.textContent = c.l;
+          el.cardRight.textContent = c.r;
+          el.slackHint.textContent = lv.fog ? '点击摸鱼 · 按住顶部(Shift)抬头偷看' : '点击屏幕摸鱼（PC 按 J / K / ↑ / ↓）';
+        } else if (lv.modeType === 'STOCK') {
+          el.slackHint.textContent = '游标进入绿/红区间时点击（或按 J / K）';
+        } else if (lv.modeType === 'QTE') {
+          el.slackHint.textContent = '点击屏幕 QTE 圆圈（或按对应 A / S / D / F）';
+        }
+      }
+
+      /* =======================================================================
+         7. 摸鱼交互逻辑（卡片 / 炒股卡点 / 3A 游戏 QTE）
+         ======================================================================= */
+      function doSlackAction(cx, cy) {
+        if (!state.running || state.pausedForModal || state.mode !== 'SLACKING') return;
+        const lv = getLevel();
+
+        if (lv.modeType === 'CARD') {
+          sfx.tap();
+          addNoise(14);
+          const earned = Math.round(lv.coins * getComboMult());
+          state.progress = Math.min(100, state.progress + lv.gain);
+          state.sanity = Math.min(100, state.sanity + 4.5);
+          state.coins += earned;
+          state.totalCoins += earned;
+          state.cardIdx++;
+          setupSlackModeUI();
+          el.slackCard.classList.remove('bump');
+          void el.slackCard.offsetWidth;
+          el.slackCard.classList.add('bump');
+          spawnFloat(`+摸鱼 🪙+${earned}`, 'float-slack', cx, cy);
+          if (state.progress >= 100) onLevelClear();
+        } else if (lv.modeType === 'STOCK') {
+          const p = state.stockPos;
+          const inBuy = p >= 14 && p <= 32;
+          const inSell = p >= 68 && p <= 86;
+          addNoise(10);
+          renderStockKline();
+          if (inBuy || inSell) {
+            sfx.perfect();
+            const earned = Math.round(lv.coins * getComboMult());
+            state.progress = Math.min(100, state.progress + lv.gain);
+            state.sanity = Math.min(100, state.sanity + 8);
+            state.coins += earned;
+            state.totalCoins += earned;
+            el.stockStatus.textContent = inBuy ? '精准抄底！' : '完美逃顶！';
+            el.stockStatus.style.color = 'var(--green)';
+            spawnFloat(`📈 ${inBuy ? '抄底' : '逃顶'} 🪙+${earned}`, 'float-gold', cx, cy);
+            if (state.progress >= 100) onLevelClear();
+          } else {
+            sfx.bad();
+            state.progress = Math.max(0, state.progress - 4);
+            el.stockStatus.textContent = '点空套牢 -4%';
+            el.stockStatus.style.color = 'var(--red)';
+            spawnFloat('套牢！进度 -4%', 'float-bad', cx, cy);
+          }
+        }
+      }
+
+      // Lv.4 QTE 生成与命中
+      const QTE_KEYS = ['A', 'S', 'D', 'F'];
+      function spawnQTE() {
+        const id = Math.random().toString(36).slice(2, 8);
+        const key = QTE_KEYS[Math.floor(Math.random() * QTE_KEYS.length)];
+        const x = 18 + Math.random() * 64;
+        const y = 24 + Math.random() * 58;
+        const ttl = 1.45;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'qte-target';
+        btn.style.left = x + '%';
+        btn.style.top = y + '%';
+        btn.innerHTML = `<span>${key}</span><div class="qte-ring"></div>`;
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          hitQTE(id, e.clientX, e.clientY);
+        });
+        el.qteLayer.appendChild(btn);
+
+        state.qteList.push({ id, key, left: ttl, max: ttl, el: btn, ring: btn.querySelector('.qte-ring') });
+      }
+
+      function hitQTE(id, cx, cy) {
+        const idx = state.qteList.findIndex(q => q.id === id);
+        if (idx === -1) return;
+        const q = state.qteList[idx];
+        q.el.remove();
+        state.qteList.splice(idx, 1);
+
+        const lv = getLevel();
+        sfx.tap();
+        addNoise(8);
+        state.qteHits++;
+        el.qteScore.textContent = `连招: ${state.qteHits}`;
+        const earned = Math.round(lv.coins * getComboMult());
+        state.progress = Math.min(100, state.progress + lv.gain);
+        state.sanity = Math.min(100, state.sanity + 6);
+        state.coins += earned;
+        state.totalCoins += earned;
+        spawnFloat(`⚔️ 命中！🪙+${earned}`, 'float-gold', cx, cy);
+        if (state.progress >= 100) onLevelClear();
+      }
+
+      function clearAllQTE() {
+        state.qteList.forEach(q => q.el.remove());
+        state.qteList = [];
+      }
+
+      function doFakeType(cx, cy) {
+        if (!state.running || state.pausedForModal || state.mode !== 'WORKING') return;
+        sfx.type();
+        addNoise(6);
+        state.lastWorkMs = performance.now();
+        excelCells[selectedCell].textContent = (Math.floor(Math.random() * 90000) + 1000).toLocaleString();
+        selectCell(selectedCell + 1);
+        el.excelFormula.textContent = `fx =SUM(A1:C5) + ${Math.floor(Math.random() * 999)}`;
+        spawnFloat('哒哒哒', 'float-work', cx, cy);
+      }
+
+      /* =======================================================================
+         8. 老板键切屏、带薪拉屎与突发拷问
+         ======================================================================= */
+      function triggerSwitch() {
+        if (!state.running || state.pausedForModal || state.mode === 'SWITCHING' || state.mode === 'RESTROOM') return;
+        sfx.whoosh();
+        const toWork = state.mode === 'SLACKING';
+
+        if (toWork && state.bossState === 'WARNING' && state.bossTimer <= 0.35) {
+          state.combo++;
+          state.maxCombo = Math.max(state.maxCombo, state.combo);
+          state.perfectDodges++;
+          const bonus = getLevel().coins * 3;
+          state.coins += bonus;
+          state.totalCoins += bonus;
+          state.sanity = Math.min(100, state.sanity + 16);
+          sfx.perfect();
+          el.goldFlash.classList.add('active');
+          setTimeout(() => el.goldFlash.classList.remove('active'), 240);
+          spawnFloat(`⚡极限卡点！🪙+${bonus}`, 'float-gold');
+        }
+
+        if (toWork) clearAllQTE();
+        state.mode = 'SWITCHING';
+        state.switchTarget = toWork ? 'WORKING' : 'SLACKING';
+        state.switchTotal = getSwitchSec();
+        state.switchLeft = state.switchTotal;
+
+        el.switchTitle.textContent = toWork ? '正在切回工作表格...' : '正在切回摸鱼界面...';
+        el.switchBarFill.style.width = '0%';
+        el.switchOverlay.classList.add('active');
+      }
+
+      function finishSwitch() {
+        el.switchOverlay.classList.remove('active');
+        state.mode = state.switchTarget;
+        if (state.mode === 'WORKING') {
+          el.slackView.style.display = 'none';
+          el.workView.style.display = 'flex';
+          el.bossKeyBtn.className = 'to-slack';
+          el.bossKeyLabel.textContent = '继续摸鱼';
+        } else {
+          el.workView.style.display = 'none';
+          el.slackView.style.display = 'flex';
+          el.bossKeyBtn.className = 'to-work';
+          el.bossKeyLabel.textContent = '老板键：切回工作';
+          setupSlackModeUI();
+        }
+      }
+
+      function triggerRestroom() {
+        if (!state.running || state.pausedForModal || !isRestroomUnlocked() || state.restroomCd > 0 || state.mode === 'RESTROOM') return;
+        sfx.flush();
+        clearAllQTE();
+        el.switchOverlay.classList.remove('active');
+        state.mode = 'RESTROOM';
+        state.restroomLeft = 4.5;
+        state.restroomCd = 25;
+        state.suspicion = 0;
+        el.restroomOverlay.classList.add('active');
+      }
+
+      function triggerInterrogation() {
+        state.iqActive = true;
+        state.iqTimer = state.iqMax;
+        const item = INTERROGATIONS[Math.floor(Math.random() * INTERROGATIONS.length)];
+        el.iqQuestion.textContent = item.q;
+        el.iqOptions.innerHTML = '';
+
+        const shuffled = [...item.opts].sort(() => Math.random() - 0.5);
+        shuffled.forEach((opt,i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'iq-opt-btn';
+          btn.textContent = (i+1)+' · '+opt.t;
+          btn.addEventListener('click', () => resolveInterrogation(opt.ok));
+          el.iqOptions.appendChild(btn);
+        });
+        el.iqModal.classList.add('active');
+      }
+
+      function resolveInterrogation(isCorrect) {
+        state.iqActive = false;
+        el.iqModal.classList.remove('active');
+        if (isCorrect) {
+          sfx.perfect();
+          state.suspicion = Math.max(0, state.suspicion - 25);
+          spawnFloat('✅ 敷衍成功！怀疑 -25%', 'float-gold');
+        } else {
+          sfx.bad();
+          state.suspicion = Math.min(100, state.suspicion + 45);
+          spawnFloat('❌ 说漏嘴了！怀疑 +45%', 'float-bad');
+          if (state.suspicion >= 100) {
+            triggerGameOver('在老板的突发拷问中露馅了！');
+          }
+        }
+      }
+
+      /* =======================================================================
+         9. 老板与卷王巡逻 AI
+         ======================================================================= */
+      function setBossState(ns) {
+        state.bossState = ns;
+        const lv = getLevel();
+        if (ns === 'SAFE') {
+          state.bossTimer = (lv.safeMin + (manager.regular ? 0.5 : Math.random()) * (lv.safeMax - lv.safeMin)) * (manager.gap || 1);
+          state.bossFakeoutUsed = false;
+          state.bossSilentThisTurn = false;
+          state.bossInterrogatedThisTurn = false;
+          el.warningFrame.classList.remove('active');
+          el.sfxLeft.classList.remove('active');
+          el.sfxRight.classList.remove('active');
+          if (state.colState !== 'PEEK') el.susWrap.classList.remove('active');
+          el.envPill.textContent = '安全 · 放心摸鱼';
+          el.envPill.style.backgroundColor = 'var(--bg)';
+          el.envPill.style.color = 'var(--ink)';
+          el.bossGroup.setAttribute('transform', 'translate(200, 94) scale(0.42)');
+          el.bossEyeL.setAttribute('fill', '#FFFFFF');
+          el.bossEyeR.setAttribute('fill', '#FFFFFF');
+        } else if (ns === 'WARNING') {
+          state.bossTimer = getWarnSec() * (manager.warn || 1);
+          state.stepAccum = 0;
+          state.bossSilentThisTurn = !state.bossFakeoutUsed && Math.random() < lv.silentBoss;
+          el.bossGroup.setAttribute('transform', 'translate(200, 102) scale(0.76)');
+
+          if (!state.bossSilentThisTurn) {
+            el.warningFrame.classList.add('active');
+            el.sfxLeft.textContent = '哒…哒…';
+            el.sfxLeft.classList.add('active');
+            el.sfxRight.textContent = state.bossFakeoutUsed ? '回马枪！' : '老板靠近！';
+            el.sfxRight.classList.add('active');
+            el.envPill.textContent = state.bossFakeoutUsed ? '警告 · 老板回马枪！' : '预警 · 老板正在走近！';
+            el.envPill.style.backgroundColor = 'var(--red)';
+            el.envPill.style.color = 'var(--white)';
+            sfx.step();
+            if (navigator.vibrate) try { navigator.vibrate(40); } catch (e) {}
+          } else {
+            // Lv.5 软底鞋静音突袭：无红字与音效，仅靠人影放大
+            el.warningFrame.classList.remove('active');
+            el.sfxLeft.classList.remove('active');
+            el.sfxRight.classList.remove('active');
+            el.envPill.textContent = '（似乎有安静的人影靠近…）';
+            el.envPill.style.backgroundColor = 'var(--bg)';
+            el.envPill.style.color = 'var(--ink)';
+          }
+        } else if (ns === 'DANGER') {
+          state.bossTimer = (lv.dangerMin + Math.random() * (lv.dangerMax - lv.dangerMin)) * (manager.stay || 1);
+          el.warningFrame.classList.remove('active');
+          el.sfxLeft.classList.remove('active');
+          el.sfxRight.classList.remove('active');
+          el.susTitle.textContent = '老板巡视中 · 怀疑值';
+          el.susWrap.classList.add('active');
+          el.envPill.textContent = '危险 · 老板就在身后';
+          el.envPill.style.backgroundColor = 'var(--ink)';
+          el.envPill.style.color = 'var(--white)';
+          el.bossGroup.setAttribute('transform', 'translate(200, 118) scale(1.18)');
+          el.bossEyeL.setAttribute('fill', '#FF5C00');
+          el.bossEyeR.setAttribute('fill', '#FF5C00');
+        } else if (ns === 'LEAVE') {
+          state.bossTimer = 0.85;
+          if (state.colState !== 'PEEK') el.susWrap.classList.remove('active');
+          el.envPill.textContent = '老板转身离开了';
+          el.envPill.style.backgroundColor = 'var(--green)';
+          el.envPill.style.color = 'var(--white)';
+          el.bossGroup.setAttribute('transform', 'translate(256, 96) scale(0.55)');
+        }
+      }
+
+      /* =======================================================================
+         10. 主循环（requestAnimationFrame）
+         ======================================================================= */
+      let lastTs = 0;
+      function loop(ts) {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.1, (ts - lastTs) / 1000);
+        lastTs = ts;
+        if (state.running && !state.pausedForModal) {
+          update(dt, ts);
+          renderHUD(ts);
+        }
+        requestAnimationFrame(loop);
+      }
+
+      function update(dt, now) {
+        const lv = getLevel();
+        if (state.restroomCd > 0) state.restroomCd = Math.max(0, state.restroomCd - dt);
+        if (lv.hasNoise && state.noise > 0) state.noise = Math.max(0, state.noise - 18 * dt);
+
+        // 突发拷问倒计时
+        if (state.iqActive) {
+          state.iqTimer -= dt;
+          el.iqBarFill.style.width = Math.max(0, (state.iqTimer / state.iqMax) * 100) + '%';
+          if (state.iqTimer <= 0) resolveInterrogation(false);
+          return;
+        }
+
+        // Lv.3 炒股游标移动
+        if (lv.modeType === 'STOCK' && state.mode === 'SLACKING') {
+          state.stockPos += state.stockDir * 68 * dt;
+          if (state.stockPos >= 96) { state.stockPos = 96; state.stockDir = -1; }
+          if (state.stockPos <= 4) { state.stockPos = 4; state.stockDir = 1; }
+          el.stockCursor.style.left = state.stockPos + '%';
+        }
+
+        // Lv.4 QTE 刷怪与倒计时
+        if (lv.modeType === 'QTE' && state.mode === 'SLACKING') {
+          state.qteSpawnTimer -= dt;
+          if (state.qteSpawnTimer <= 0 && state.qteList.length < 2) {
+            spawnQTE();
+            state.qteSpawnTimer = 1.15;
+          }
+          for (let i = state.qteList.length - 1; i >= 0; i--) {
+            const q = state.qteList[i];
+            q.left -= dt;
+            const ratio = Math.max(0, q.left / q.max);
+            q.ring.style.transform = `scale(${0.85 + ratio * 0.6})`;
+            if (q.left <= 0) {
+              q.el.remove();
+              state.qteList.splice(i, 1);
+              sfx.bad();
+              addNoise(24);
+              state.suspicion = Math.min(100, state.suspicion + 16);
+              spawnFloat('💀 QTE漏点！噪音+怀疑飙升', 'float-bad');
+            }
+          }
+        }
+
+        // 切屏硬直
+        if (state.mode === 'SWITCHING') {
+          state.switchLeft -= dt;
+          el.switchBarFill.style.width = Math.min(100, (1 - state.switchLeft / state.switchTotal) * 100) + '%';
+          if (state.switchLeft <= 0) finishSwitch();
+        }
+
+        // 带薪拉屎无敌状态
+        if (state.mode === 'RESTROOM') {
+          state.restroomLeft -= dt;
+          state.sanity = Math.min(100, state.sanity + 15 * dt);
+          el.restroomSec.textContent = `剩余 ${Math.max(0, state.restroomLeft).toFixed(1)}s`;
+          if (state.restroomLeft <= 0) {
+            el.restroomOverlay.classList.remove('active');
+            state.mode = 'WORKING';
+            el.slackView.style.display = 'none';
+            el.workView.style.display = 'flex';
+            el.bossKeyBtn.className = 'to-slack';
+            el.bossKeyLabel.textContent = '继续摸鱼';
+          }
+        }
+
+        // 工作时精神值消耗
+        if (state.mode === 'WORKING') {
+          state.sanity = Math.max(0, state.sanity - lv.sanityDrain * dt);
+          if (state.sanity <= 0) {
+            triggerGameOver('假装工作太久，精神值归零（无聊致死）！');
+            return;
+          }
+        }
+
+        // 老板状态机
+        state.bossTimer -= dt;
+        if (state.bossState === 'WARNING' && !state.bossSilentThisTurn) {
+          state.stepAccum += dt;
+          if (state.stepAccum >= 0.44) { state.stepAccum = 0; sfx.step(); }
+        }
+
+        if (state.bossState === 'DANGER') {
+          if (state.mode === 'SLACKING' || state.mode === 'SWITCHING') {
+            triggerGameOver('摸鱼时被老板当场抓包，直接寄了！');
+            return;
+          }
+          if (state.mode === 'WORKING') {
+            // Lv.3+ 概率触发突发拷问
+            if (lv.interrogate && !state.bossInterrogatedThisTurn && state.bossTimer < 1.8) {
+              state.bossInterrogatedThisTurn = true;
+              if (Math.random() < 0.50) {
+                triggerInterrogation();
+                return;
+              }
+            }
+            const typing = (now - state.lastWorkMs) < 480;
+            if (typing) {
+              state.suspicion = Math.max(0, state.suspicion - getKeyHeal() * dt);
+            } else {
+              state.suspicion = Math.min(100, state.suspicion + lv.susRate * getSusMult() * dt);
+              if (state.suspicion > 70) state.combo = 0;
+              if (state.suspicion >= 100) {
+                triggerGameOver('切回表格后发呆不动，被老板识破伪装！');
+                return;
+              }
+            }
+          }
+        }
+
+        if (state.bossTimer <= 0) {
+          if (state.bossState === 'SAFE') setBossState('WARNING');
+          else if (state.bossState === 'WARNING') setBossState('DANGER');
+          else if (state.bossState === 'DANGER') setBossState('LEAVE');
+          else if (state.bossState === 'LEAVE') {
+            if (!state.bossFakeoutUsed && Math.random() < lv.fakeout) {
+              state.bossFakeoutUsed = true;
+              setBossState('WARNING');
+            } else {
+              setBossState('SAFE');
+            }
+          }
+        }
+
+        // 卷王同事突袭（Lv.3+）
+        if (lv.colleague) {
+          state.colTimer -= dt;
+          if (state.colState === 'IDLE' && state.colTimer <= 0) {
+            state.colState = 'PEEK';
+            state.colTimer = 2.0;
+            el.colGroup.setAttribute('transform', 'translate(352, 114)');
+            sfx.step();
+            spawnFloat('👀 卷王同事探头！', 'float-bad');
+          } else if (state.colState === 'PEEK') {
+            if (state.mode === 'SLACKING') {
+              state.suspicion = Math.min(100, state.suspicion + 50 * getSusMult() * dt);
+              el.susTitle.textContent = '卷王偷窥中 · 怀疑值';
+              el.susWrap.classList.add('active');
+              if (state.suspicion >= 100) {
+                triggerGameOver('被卷王同事打小报告，惨遭团灭！');
+                return;
+              }
+            }
+            if (state.colTimer <= 0) {
+              state.colState = 'IDLE';
+              state.colTimer = 5.5 + Math.random() * 4.0;
+              el.colGroup.setAttribute('transform', 'translate(460, 114)');
+              if (state.bossState !== 'DANGER') el.susWrap.classList.remove('active');
+            }
+          }
+        }
+      }
+
+      function renderHUD(now) {
+        const lv = getLevel();
+        el.rankBadge.textContent = lv.rank;
+        el.coinVal.textContent = `🪙 ${state.coins}`;
+        el.slackPct.textContent = `${Math.floor(state.progress)}%`;
+        el.slackFill.style.width = `${state.progress}%`;
+        el.sanityPct.textContent = `${Math.ceil(state.sanity)}%`;
+        el.sanityFill.style.width = `${state.sanity}%`;
+        el.sanityFill.classList.toggle('low', state.sanity <= 25);
+
+        el.metersGrid.classList.toggle('with-noise', lv.hasNoise);
+        el.noiseItem.classList.toggle('active', lv.hasNoise);
+        el.noisePct.textContent = `${Math.floor(state.noise)}%`;
+        el.noiseFill.style.width = `${state.noise}%`;
+        el.noiseFill.classList.toggle('high', state.noise >= 75);
+
+        el.susPct.textContent = `${Math.floor(state.suspicion)}%`;
+        el.susFill.style.width = `${state.suspicion}%`;
+
+        el.comboBadge.textContent = `x${getComboMult().toFixed(1)}`;
+        el.comboBadge.classList.toggle('active', state.combo > 0);
+
+        const typing = (now - state.lastWorkMs) < 480;
+        el.workBadge.textContent = typing ? '假装敲字中' : '发呆中';
+        el.workBadge.classList.toggle('active', typing);
+
+        // Lv.5 眼罩迷雾
+        const showFog = lv.fog && state.mode === 'SLACKING' && !state.peeking;
+        el.fogOverlay.classList.toggle('active', showFog);
+
+        // 带薪拉屎按钮
+        const unlocked = isRestroomUnlocked();
+        el.skillBtn.classList.toggle('unlocked', unlocked);
+        if (unlocked) {
+          if (state.restroomCd > 0) {
+            el.skillBtn.classList.add('cooldown');
+            el.skillSub.textContent = `冷却 ${Math.ceil(state.restroomCd)}s`;
+          } else {
+            el.skillBtn.classList.remove('cooldown');
+            el.skillSub.textContent = '就绪 (E)';
+          }
+        }
+      }
+
+      /* =======================================================================
+         11. 关卡流转、战前情报卡与黑市商店
+         ======================================================================= */
+      const managers = [
+        {name:'钟表派',tip:'每次巡视间隔固定。记住节奏，噪音满格仍会提前引来他。',regular:true},
+        {name:'急性子',tip:'预警缩短 15%，但巡视也短 20%。看到动静就切屏。',warn:0.85,stay:0.8},
+        {name:'慢性子',tip:'预警延长 20%，巡视多停留 15%。等他走了再切回来。',warn:1.2,stay:1.15},
+        {name:'巡楼狂',tip:'安全时间缩短 20%，巡视也短 20%。适合分几次摸鱼。',gap:0.8,stay:0.8}
+      ];
+      let manager={}, roster=[];
+      function prepareLevel(idx) {
+        if(idx===0 || !roster.length){
+          roster=managers.slice();
+          for(let i=roster.length-1;i>0;i--){
+            const j=Math.floor(Math.random()*(i+1));
+            [roster[i],roster[j]]=[roster[j],roster[i]];
+          }
+        }
+        manager=idx===0?{}:roster[idx-1];
+        state.levelIdx = idx;
+        el.skillBtn.classList.toggle('unlocked',idx>=2);
+        el.startModal.classList.remove('active');
+        el.shopModal.classList.remove('active');
+        el.certModal.classList.remove('active');
+
+        const lv = getLevel();
+
+        el.intelTitle.textContent = `📋 战前情报 · ${lv.rank}`;
+        const briefing=idx===0?lv.intel:[{tag:'本关老板',cls:'orange',title:manager.name,desc:manager.tip},...lv.intel];
+        el.intelBody.innerHTML = briefing.map(it => `
+          <div class="intel-card">
+            <span class="intel-tag ${it.cls}">${it.tag}</span>
+            <div class="intel-title">${it.title}</div>
+            <div class="intel-desc">${it.desc}</div>
+          </div>
+        `).join('');
+        el.intelModal.classList.add('active');
+      }
+
+      function startLevel() {
+        el.intelModal.classList.remove('active');
+        clearAllQTE();
+        state.running = true;
+        state.pausedForModal = false;
+        state.progress = 0;
+        state.sanity = 100;
+        state.suspicion = 0;
+        state.noise = 0;
+        state.mode = 'SLACKING';
+        state.colState = 'IDLE';
+        state.colTimer = 6.0;
+        state.qteHits = 0;
+        state.qteSpawnTimer = 0.8;
+        state.peeking = false;
+        state.iqActive = false;
+
+        el.switchOverlay.classList.remove('active');
+        el.restroomOverlay.classList.remove('active');
+        el.iqModal.classList.remove('active');
+        el.workView.style.display = 'none';
+        el.slackView.style.display = 'flex';
+        el.bossKeyBtn.className = 'to-work';
+        el.bossKeyLabel.textContent = '老板键：切回工作';
+        el.colGroup.setAttribute('transform', 'translate(460, 114)');
+
+        buildExcel();
+        renderStockKline();
+        setupSlackModeUI();
+        setBossState('SAFE');
+        renderHUD(performance.now());
+      }
+
+      function onLevelClear() {
+        state.running = false;
+        clearAllQTE();
+        sfx.win();
+        if (state.levelIdx >= LEVELS.length - 1) {
+          showCertificate(true);
+        } else {
+          openShop();
+        }
+      }
+
+      function openShop() {
+        const nextLv = LEVELS[state.levelIdx + 1];
+        el.shopSubtitle.textContent = `已通过 ${getLevel().rank} · 即将晋升 ${nextLv.rank}`;
+        el.shopCoins.textContent = `🪙 ${state.coins}`;
+        el.shopList.innerHTML = '';
+
+        SHOP_ITEMS.forEach(item => {
+          const cur = state.upgrades[item.id];
+          const isMax = cur >= item.max;
+          const cost = isMax ? 0 : item.costs[cur];
+
+          let pipsHtml = '';
+          for (let i = 0; i < item.max; i++) pipsHtml += `<span class="pip ${i < cur ? 'filled' : ''}"></span>`;
+
+          const row = document.createElement('div');
+          row.className = 'shop-item';
+          row.innerHTML = `
+            <div class="shop-info">
+              <div class="shop-name-row">
+                <span class="shop-name">${item.name}</span>
+                <div class="pips">${pipsHtml}</div>
+              </div>
+              <div class="shop-desc">${item.desc}</div>
+            </div>
+            <button class="buy-btn" type="button" ${isMax || state.coins < cost ? 'disabled' : ''}>
+              ${isMax ? '已满级' : '🪙 ' + cost}
+            </button>
+          `;
+          row.querySelector('.buy-btn').addEventListener('click', () => {
+            if (isMax || state.coins < cost) return;
+            state.coins -= cost;
+            state.upgrades[item.id]++;
+            sfx.perfect();
+            openShop();
+          });
+          el.shopList.appendChild(row);
+        });
+        el.shopModal.classList.add('active');
+      }
+
+      /* =======================================================================
+         12. 原版经典「摸鱼大师认证书」结算、PNG 导出与文案复制
+         ======================================================================= */
+      let lastCertData = {};
+
+      function triggerGameOver(reason) {
+        state.running = false;
+        clearAllQTE();
+        el.iqModal.classList.remove('active');
+        sfx.lose();
+        showCertificate(false, reason);
+      }
+
+      function showCertificate(win, reason) {
+        let stamp = '出师未捷';
+        let evalText = reason || '';
+        if (win) {
+          stamp = '摸鱼大师';
+          evalText = '登峰造极！你在老板、卷王、噪音与眼罩迷雾的围剿下通关全 5 关，加冕传说级摸鱼大师！';
+        } else if (state.levelIdx >= 3) {
+          stamp = '职场隐士';
+          evalText = `${reason} 但能杀到高阶职级，你已经是深藏不露的办公室摸鱼高手！`;
+        } else if (state.levelIdx >= 1) {
+          stamp = '摸鱼新秀';
+          evalText = `${reason} 多去黑市升级防窥膜和静音垫，下次一定能逆袭！`;
+        } else {
+          stamp = '出师未捷';
+          evalText = `${reason} 别灰心，每个摸鱼大师都是从被抓包开始的！`;
+        }
+
+        lastCertData = {
+          heading: win ? '摸鱼大师认证书' : '摸鱼战绩认证卡',
+          stamp,
+          evalText,
+          rank: getLevel().rank,
+          coins: state.totalCoins,
+          perfect: state.perfectDodges,
+          combo: state.maxCombo
+        };
+
+        el.certHeading.textContent = lastCertData.heading;
+        el.certStamp.innerHTML = stamp.slice(0, 2) + '<br />' + stamp.slice(2);
+        el.certEval.textContent = evalText;
+        el.cRank.textContent = lastCertData.rank;
+        el.cCoins.textContent = `🪙 ${lastCertData.coins}`;
+        el.cPerfect.textContent = `${lastCertData.perfect} 次`;
+        el.cCombo.textContent = `${lastCertData.combo} 连击`;
+
+        el.certModal.classList.add('active');
+      }
+
+      function downloadCertPNG() {
+        const d = lastCertData;
+        const canvas = document.createElement('canvas');
+        canvas.width = 640;
+        canvas.height = 440;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#F5F4EF';
+        ctx.fillRect(0, 0, 640, 440);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(22, 22, 596, 396);
+        ctx.strokeStyle = '#111111';
+        ctx.lineWidth = 6;
+        ctx.strokeRect(22, 22, 596, 396);
+
+        ctx.fillStyle = '#666660';
+        ctx.font = 'bold 14px sans-serif';
+        ctx.fillText('OFFICIAL SLACKER CERTIFICATE', 48, 62);
+        ctx.fillStyle = '#111111';
+        ctx.font = 'bold 30px sans-serif';
+        ctx.fillText(d.heading, 48, 100);
+
+        ctx.beginPath();
+        ctx.moveTo(48, 118);
+        ctx.lineTo(592, 118);
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.fillStyle = '#222222';
+        ctx.font = 'bold 17px sans-serif';
+        ctx.fillText(d.evalText.slice(0, 27), 48, 156);
+        if (d.evalText.length > 27) ctx.fillText(d.evalText.slice(27, 56), 48, 184);
+
+        const stats = [
+          ['最高职级', d.rank],
+          ['累计摸鱼币', `🪙 ${d.coins}`],
+          ['极限卡点次数', `${d.perfect} 次`],
+          ['最高连击', `${d.combo} 连击`]
+        ];
+        stats.forEach((s, i) => {
+          const col = i % 2;
+          const row = Math.floor(i / 2);
+          const x = 48 + col * 276;
+          const y = 216 + row * 88;
+          ctx.fillStyle = '#F5F4EF';
+          ctx.fillRect(x, y, 256, 72);
+          ctx.strokeStyle = '#111111';
+          ctx.lineWidth = 3;
+          ctx.strokeRect(x, y, 256, 72);
+
+          ctx.fillStyle = '#666660';
+          ctx.font = 'bold 14px sans-serif';
+          ctx.fillText(s[0], x + 14, y + 26);
+          ctx.fillStyle = '#111111';
+          ctx.font = 'bold 22px sans-serif';
+          ctx.fillText(s[1], x + 14, y + 56);
+        });
+
+        ctx.save();
+        ctx.translate(534, 88);
+        ctx.rotate(0.24);
+        ctx.fillStyle = 'rgba(255,255,255,0.9)';
+        ctx.beginPath();
+        ctx.arc(0, 0, 48, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#E52521';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+        ctx.fillStyle = '#E52521';
+        ctx.font = 'bold 18px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(d.stamp.slice(0, 2), 0, -4);
+        ctx.fillText(d.stamp.slice(2), 0, 18);
+        ctx.restore();
+
+        const link = document.createElement('a');
+        link.download = '摸鱼大师认证书.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('战绩图已保存！');
+      }
+
+      function copyCertText() {
+        const d = lastCertData;
+        const text = `【${d.heading}】我在《摸鱼大师：职场逆袭》获封「${d.stamp}」！最高职级：${d.rank}，累计摸鱼币：${d.coins}，极限卡点：${d.perfect}次，最高连击：${d.combo}连击。`;
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('战绩文案已复制到剪贴板！');
+        } catch (e) {
+          showToast('复制失败，请手动截图分享');
+        }
+        ta.remove();
+      }
+
+      function startNewRun() {
+        sfx.unlock();
+        state.coins = 0;
+        state.totalCoins = 0;
+        state.combo = 0;
+        state.maxCombo = 0;
+        state.perfectDodges = 0;
+        state.restroomCd = 0;
+        state.upgrades = { ssd: 0, mirror: 0, film: 0, keyboard: 0, pad: 0 };
+        prepareLevel(0);
+      }
+
+      /* =======================================================================
+         13. 双端事件绑定与调参控制
+         ======================================================================= */
+      el.startBtn.addEventListener('click', startNewRun);
+      el.restartBtn.addEventListener('click', startNewRun);
+      el.intelConfirmBtn.addEventListener('click', startLevel);
+      el.nextLevelBtn.addEventListener('click', () => prepareLevel(state.levelIdx + 1));
+
+      el.bossKeyBtn.addEventListener('click', triggerSwitch);
+      el.skillBtn.addEventListener('click', triggerRestroom);
+      el.slackView.addEventListener('click', e => doSlackAction(e.clientX, e.clientY));
+      el.workView.addEventListener('click', e => doFakeType(e.clientX, e.clientY));
+
+      // Lv.5 顶部区域按住抬头偷看
+      el.sceneStage.addEventListener('pointerdown', () => { state.peeking = true; });
+      el.sceneStage.addEventListener('pointerup', () => { state.peeking = false; });
+      el.sceneStage.addEventListener('pointerleave', () => { state.peeking = false; });
+      el.sceneStage.addEventListener('pointercancel', () => { state.peeking = false; });
+
+      // 音效与调参面板
+      el.muteBtn.addEventListener('click', () => {
+        sfx.muted = !sfx.muted;
+        el.muteBtn.textContent = sfx.muted ? '🔇' : '🔊';
+      });
+
+      el.tuneBtn.addEventListener('click', () => {
+        state.pausedForModal = true;
+        el.tuneModal.classList.add('active');
+      });
+
+      el.tuneCloseBtn.addEventListener('click', () => {
+        el.tuneModal.classList.remove('active');
+        state.pausedForModal = false;
+      });
+
+      el.rangeSwitch.addEventListener('input', e => {
+        tuning.baseSwitch = parseFloat(e.target.value);
+        el.valSwitch.textContent = tuning.baseSwitch.toFixed(2) + 's';
+      });
+      el.rangeWarn.addEventListener('input', e => {
+        tuning.warnMult = parseFloat(e.target.value);
+        el.valWarn.textContent = tuning.warnMult.toFixed(1) + 'x';
+      });
+      el.rangeNoise.addEventListener('input', e => {
+        tuning.noiseSens = parseFloat(e.target.value);
+        el.valNoise.textContent = tuning.noiseSens.toFixed(1) + 'x';
+      });
+
+      el.downloadCertBtn.addEventListener('click', downloadCertPNG);
+      el.copyCertBtn.addEventListener('click', copyCertText);
+
+
+      function suspend(){
+        state.peeking=false;
+        if(state.running&&!state.pausedForModal&&!state.iqActive)el.tuneBtn.click();
+      }
+      document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend()});
+      window.addEventListener('blur',suspend);
+      // PC 键盘快捷键
+      window.addEventListener('keydown', e => {
+        if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return;
+        if(state.running&&e.code==='KeyP'&&!state.iqActive){if(!e.repeat)(state.pausedForModal?el.tuneCloseBtn:el.tuneBtn).click();return}
+        if(state.iqActive&& !e.repeat && /^[1-9]$/.test(e.key)){el.iqOptions.children[Number(e.key)-1]?.click();return}
+        if (e.key === 'Shift') state.peeking = true;
+        if (!state.running || state.pausedForModal || state.iqActive) return;
+
+        if (e.code === 'Space' || e.code === 'Tab') {
+          e.preventDefault();
+          if (e.repeat) return;
+          triggerSwitch();
+          return;
+        }
+        if (e.code === 'KeyE') {
+          e.preventDefault();
+          triggerRestroom();
+          return;
+        }
+        if (state.mode === 'SLACKING') {
+          const lv = getLevel();
+          if (lv.modeType === 'QTE') {
+            const k = e.code.replace('Key','');
+            const target = state.qteList.find(q => q.key === k);
+            if (target) hitQTE(target.id);
+          } else if (['KeyJ', 'KeyK', 'ArrowUp', 'ArrowDown'].includes(e.code)) {
+            e.preventDefault();
+            doSlackAction();
+          }
+        } else if (state.mode === 'WORKING') {
+          if (/^(Key[A-Z]|Digit[0-9])$/.test(e.code)) {
+            e.preventDefault();
+            doFakeType();
+          }
+        }
+      });
+
+      window.addEventListener('keyup', e => {
+        if (e.key === 'Shift') state.peeking = false;
+      });
+
+      requestAnimationFrame(loop);
+    });
+  </script>
+</body>
+</html>
