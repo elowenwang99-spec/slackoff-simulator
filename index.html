@@ -1752,7 +1752,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
           gain: 4, coins: 3, sanityDrain: 5.5, susRate: 34,
           hasNoise: false, colleague: false, fakeout: 0, interrogate: false, fog: false, silentBoss: 0,
           intel: [
-            { tag: '本关玩法', cls: 'orange', title: '📱 刷短视频入门', desc: '点击刷视频，工作太久精神归零会失败。进度到 48% 后，先躲过一次巡视。老板靠近时按【老板键】，连续点表格假装敲字。等他离开再切回来，刷满 100% 晋升。' }
+            { tag: '本关玩法', cls: 'orange', title: '📱 刷短视频入门', desc: '点击刷视频，工作太久精神归零会失败。老板靠近时按【老板键】，连续点表格假装敲字。等他离开再切回来，刷满 100% 晋升。' }
           ],
           cards: [
             { tag: '# 职场日常', meta: '1.2w赞', title: '如何用一张空白表格在工位优雅坐满八小时', sub: '点击屏幕刷下一条视频', l: '@摸鱼观察员', r: '♥ 1.2w' },
@@ -1767,7 +1767,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
           hasNoise: true, colleague: false, fakeout: 0, interrogate: true, fog: false, silentBoss: 0,
           intel: [
             { tag: '新增机制', cls: 'red', title: '🔊 工位动静（噪音槽）', desc: '顶部新增【工位动静】槽！短时间内疯狂连点会让动静飙升，满 100% 会直接惊动老板提前巡逻。控制手速节奏，噪音就会快速回落。' },
-            { tag: '本关玩法', cls: 'orange', title: '🛍️ 购物被瞄到，怎么解释？', desc: '首次巡视切回表格后，老板会追问刚看的商品。4 秒内选最合理的办公用途（点击或按数字键），答完继续敲字。答错或超时怀疑 +45%。' }
+            { tag: '本关玩法', cls: 'orange', title: '🛍️ 上班逛商城', desc: '点击浏览商品。老板可能突然提问，你有 4 秒作答。' }
           ],
           cards: [
             { tag: '限时秒杀', meta: '已加购', title: '9.9元办公室防窥膜：侧看全黑，正看也护眼', sub: '控制点击节奏，别让鼠标声太大', l: '月销 10万+', r: '¥9.9' },
@@ -2143,31 +2143,25 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
         const lv = getLevel();
 
         if (lv.modeType === 'CARD') {
-          if(lv.lv===2&&!state.shoppingAsked&&state.progress>=48){
-            el.slackHint.textContent='先应对老板提问 · 看到预警就切回表格';
-            return;
-          }
-          if(lv.lv===1&&!state.survived&&state.progress>=48){
-            el.slackHint.textContent='先躲过一次巡视 · 老板靠近时按老板键';
-            return;
-          }
           sfx.tap();
           addNoise(14);
-          const earned = Math.round(lv.coins * getComboMult());
+          const earned = state.progress>=100 ? 0 : Math.round(lv.coins * getComboMult());
           state.progress = Math.min(100, state.progress + lv.gain);
           state.sanity = Math.min(100, state.sanity + 4.5);
           state.coins += earned;
           state.totalCoins += earned;
-          if(lv.lv===2&&!state.shoppingAsked&&state.progress>47.9)state.progress=48;
           state.cardIdx++;
           setupSlackModeUI();
-          if(lv.lv===1&&!state.survived&&state.progress===48)el.slackHint.textContent='先躲过一次巡视 · 老板靠近时按老板键';
-          if(lv.lv===2&&!state.shoppingAsked&&state.progress===48)el.slackHint.textContent='先应对老板提问 · 看到预警就切回表格';
           el.slackCard.classList.remove('bump');
           void el.slackCard.offsetWidth;
           el.slackCard.classList.add('bump');
-          spawnFloat(`+摸鱼 🪙+${earned}`, 'float-slack', cx, cy);
-          if (state.progress >= 100) onLevelClear();
+          if(earned)spawnFloat(`+摸鱼 🪙+${earned}`, 'float-slack', cx, cy);
+          if(state.progress>=100){
+            if(lv.lv<=2 && !state.levelEscapes){
+              if(state.bossState==='SAFE')setBossState('WARNING');
+              el.slackHint.textContent='进度已满 · 巡视结束后自动晋升';
+            }else onLevelClear();
+          }
         } else if (lv.modeType === 'STOCK') {
           const p = state.stockPos;
           const inBuy = p >= 14 && p <= 32;
@@ -2428,6 +2422,10 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
         } else if (ns === 'LEAVE') {
           state.escapes++;
           state.levelEscapes++;
+          if(state.levelIdx<2 && state.progress>=100){
+            onLevelClear();
+            return;
+          }
           if(state.levelIdx===0&&!state.survived){
             state.survived=true;
             showToast('躲过巡视！按「继续摸鱼」刷满进度');
