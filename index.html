@@ -1242,6 +1242,15 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
 .sfx-callout{font-size:20px}
 #env-status-pill{bottom:2.6vh;font-size:13px}#sfx-left{left:14%}#sfx-right{right:14%}
 }
+#cert-modal .modal-card{gap:9px;padding:12px}
+.cert-header{padding-right:56px;min-height:50px}
+.cert-heading{font-size:clamp(15px,4.5vw,21px)}
+.cert-kicker{font-size:9px;letter-spacing:0}
+.cert-stamp{width:54px;height:54px}
+.cert-stat:last-child{background:var(--gold)}
+#personality{font-weight:900;color:var(--blue);font-size:16px}
+#cert-eval{white-space:pre-line}
+#report-meta{font-size:12px;font-weight:700}
 </style>
 </head>
 <body>
@@ -1487,11 +1496,12 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
       <!-- 摸鱼黑市商店 -->
       <div id="shop-modal" class="modal-backdrop">
         <div class="modal-card">
-          <div class="modal-title" style="font-size:19px;">🛒 摸鱼黑市</div>
+          <div class="modal-title" style="font-size:19px;">📈 晋升通知</div>
           <div id="shop-subtitle" style="text-align:center;font-size:12px;font-weight:800;color:var(--blue);"></div>
-          <div style="text-align:center;font-size:14px;font-weight:900;">当前余额：<span id="shop-coins">🪙 0</span></div>
+          <div id="promotion" class="cert-eval" style="white-space:pre-line;background:#fff1bf"></div>
+          <div style="text-align:center;font-size:14px;font-weight:900;">🛒 摸鱼黑市 · 余额 <span id="shop-coins">🪙 0</span></div>
           <div id="shop-list" class="shop-list"></div>
-          <button id="next-level-btn" class="primary-btn" type="button">进入下一关 →</button>
+          <button id="next-level-btn" class="primary-btn" type="button">接受任命 →</button>
         </div>
       </div>
 
@@ -1531,16 +1541,13 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
           <div class="cert-paper">
             <div id="cert-stamp" class="cert-stamp">摸鱼<br />大师</div>
             <div class="cert-header">
-              <div class="cert-kicker">OFFICIAL SLACKER CERTIFICATE</div>
-              <div id="cert-heading" class="cert-heading">摸鱼大师认证书</div>
+              <div class="cert-kicker">ANNUAL REVIEW</div>
+              <div id="cert-heading" class="cert-heading"></div>
             </div>
+            <div id="personality"></div>
+            <div id="report-stats" class="cert-grid"></div>
+            <div id="report-meta"></div>
             <div id="cert-eval" class="cert-eval"></div>
-            <div class="cert-grid">
-              <div class="cert-stat"><div class="cert-stat-k">最高职级</div><div id="c-rank" class="cert-stat-v">Lv.1</div></div>
-              <div class="cert-stat"><div class="cert-stat-k">累计摸鱼币</div><div id="c-coins" class="cert-stat-v">🪙 0</div></div>
-              <div class="cert-stat"><div class="cert-stat-k">极限卡点次数</div><div id="c-perfect" class="cert-stat-v">0 次</div></div>
-              <div class="cert-stat"><div class="cert-stat-k">最高连击</div><div id="c-combo" class="cert-stat-v">0 连击</div></div>
-            </div>
           </div>
           <div class="cert-btn-row">
             <button id="download-cert-btn" class="secondary-btn" type="button">保存战绩图 (PNG)</button>
@@ -1698,7 +1705,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
           ]
         },
         {
-          lv: 2, rank: 'Lv.2 带薪拉屎专员', app: '逛购物软件', modeType: 'CARD',
+          lv: 2, rank: 'Lv.2 带薪专员', app: '逛购物软件', modeType: 'CARD',
           safeMin: 3.2, safeMax: 5.0, warnBase: 1.55, dangerMin: 2.2, dangerMax: 3.2,
           gain: 4.8, coins: 18, sanityDrain: 7.0, susRate: 40,
           hasNoise: true, colleague: false, fakeout: 0, interrogate: true, fog: false, silentBoss: 0,
@@ -1713,7 +1720,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
           ]
         },
         {
-          lv: 3, rank: 'Lv.3 薪水小偷', app: '炒股看盘', modeType: 'STOCK',
+          lv: 3, rank: 'Lv.3 摸鱼主管', app: '炒股看盘', modeType: 'STOCK',
           safeMin: 2.8, safeMax: 4.5, warnBase: 1.45, dangerMin: 2.3, dangerMax: 3.4,
           gain: 11.0, coins: 28, sanityDrain: 8.5, susRate: 46,
           hasNoise: true, colleague: true, fakeout: 0, interrogate: true, fog: false, silentBoss: 0,
@@ -1724,7 +1731,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
           ]
         },
         {
-          lv: 4, rank: 'Lv.4 摸鱼宗师', app: '打 3A 游戏', modeType: 'QTE',
+          lv: 4, rank: 'Lv.4 划水总监', app: '打 3A 游戏', modeType: 'QTE',
           safeMin: 2.4, safeMax: 4.0, warnBase: 1.35, dangerMin: 2.5, dangerMax: 3.6,
           gain: 10.5, coins: 38, sanityDrain: 10.0, susRate: 52,
           hasNoise: true, colleague: true, fakeout: 0.42, interrogate: true, fog: false, silentBoss: 0,
@@ -1734,7 +1741,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
           ]
         },
         {
-          lv: 5, rank: 'Lv.5 摸鱼之神', app: '戴眼罩睡觉 / 刷招聘', modeType: 'CARD',
+          lv: 5, rank: 'Lv.5 摸鱼副总', app: '戴眼罩睡觉 / 刷招聘', modeType: 'CARD',
           safeMin: 2.0, safeMax: 3.4, warnBase: 1.25, dangerMin: 2.6, dangerMax: 3.7,
           gain: 4.5, coins: 50, sanityDrain: 11.5, susRate: 58,
           hasNoise: true, colleague: true, fakeout: 0.50, interrogate: true, fog: true, silentBoss: 0.40,
@@ -1968,7 +1975,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
       const getWarnSec = () => (getLevel().warnBase + state.upgrades.mirror * 0.30) * tuning.warnMult;
       const getSusMult = () => [1.0, 0.78, 0.58, 0.40][state.upgrades.film];
       const getKeyHeal = () => [20, 36, 54][state.upgrades.keyboard];
-      const getNoiseMult = () => [1.0, 0.75, 0.55, 0.38][state.upgrades.pad] * tuning.noiseSens;
+      const getNoiseMult = () => [1.0, 0.75, 0.55, 0.38][state.upgrades.pad] * tuning.noiseSens * (state.levelIdx>=1?0.85:1);
       const getComboMult = () => [1.0, 1.5, 2.0, 3.0][Math.min(3, state.combo)];
 
       function showToast(msg) {
@@ -2220,6 +2227,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
           state.combo++;
           state.maxCombo = Math.max(state.maxCombo, state.combo);
           state.perfectDodges++;
+          state.levelPerfect++;
           const bonus = getLevel().coins * 3;
           state.coins += bonus;
           state.totalCoins += bonus;
@@ -2252,7 +2260,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
         el.switchOverlay.classList.remove('active');
         state.mode = 'RESTROOM';
         state.restroomLeft = 4.5;
-        state.restroomCd = 25;
+        state.restroomCd = state.levelIdx===4?15:25;
         state.suspicion = 0;
         el.restroomOverlay.classList.add('active');
       }
@@ -2362,6 +2370,8 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
           el.bossEyeL.setAttribute('fill', '#FF5C00');
           el.bossEyeR.setAttribute('fill', '#FF5C00');
         } else if (ns === 'LEAVE') {
+          state.escapes++;
+          state.levelEscapes++;
           if(state.levelIdx===0&&!state.survived){
             state.survived=true;
             showToast('躲过巡视！按「继续摸鱼」刷满进度');
@@ -2391,6 +2401,8 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
       }
 
       function update(dt, now) {
+        if(state.mode==='SLACKING'||state.mode==='RESTROOM')state.slackSeconds+=dt;
+        else state.workSeconds+=dt;
         const lv = getLevel();
         if (state.restroomCd > 0) state.restroomCd = Math.max(0, state.restroomCd - dt);
         if (lv.hasNoise && state.noise > 0) state.noise = Math.max(0, state.noise - 18 * dt);
@@ -2496,7 +2508,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
             if (typing) {
               state.suspicion = Math.max(0, state.suspicion - getKeyHeal() * dt);
             } else {
-              state.suspicion = Math.min(100, state.suspicion + lv.susRate * getSusMult() * dt);
+              state.suspicion = Math.min(100, state.suspicion + lv.susRate * getSusMult() * (state.levelIdx>=3?0.8:1) * dt);
               if (state.suspicion > 70) state.combo = 0;
               if (state.suspicion >= 100) {
                 triggerGameOver('切回表格后发呆不动，被老板识破伪装！');
@@ -2651,6 +2663,9 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
         state.colState = 'IDLE';
         state.colTimer = 6.0;
         state.qteHits = 0;
+        state.levelEscapes=0;
+        state.levelPerfect=0;
+        if(state.levelIdx===4)state.restroomCd=Math.min(15,state.restroomCd);
         state.shoppingAsked=false;
         state.survived=false;
         state.margin=null;
@@ -2685,9 +2700,18 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
         }
       }
 
+      const perks=['','独立工位 · 操作噪音降低 15%','弹性离岗 · 解锁「带薪拉屎」，免疫巡视 4.5 秒','管理层信任 · 巡视时发呆，怀疑增长减慢 20%','自由考勤 · 离岗冷却从 25 秒缩短至 15 秒'];
       function openShop() {
         const nextLv = LEVELS[state.levelIdx + 1];
-        el.shopSubtitle.textContent = `已通过 ${getLevel().rank} · 即将晋升 ${nextLv.rank}`;
+        el.shopSubtitle.textContent = `${getLevel().rank} → ${nextLv.rank}`;
+        const bonus=Math.min(3,state.levelPerfect)*10;
+        state.coins+=bonus;
+        state.totalCoins+=bonus;
+        $('promotion').textContent=`新特权　${perks[nextLv.lv-1]}
+本关躲过 ${state.levelEscapes} 次巡视 · 极限逃脱 ${state.levelPerfect} 次
+${bonus?'晋升奖金 +'+bonus+' 枚摸鱼币':'每次极限逃脱奖励 10 币，每次晋升最多 30 币'}`;
+        el.nextLevelBtn.textContent='接受任命 · '+nextLv.rank+' →';
+        el.shopModal.querySelector('.modal-card').scrollTop=0;
         el.shopCoins.textContent = `🪙 ${state.coins}`;
         el.shopList.innerHTML = '';
 
@@ -2739,42 +2763,26 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
       }
 
       function showCertificate(win, reason) {
-        let stamp = '出师未捷';
-        let evalText = reason || '';
-        if (win) {
-          stamp = '摸鱼大师';
-          evalText = '登峰造极！你在老板、卷王、噪音与眼罩迷雾的围剿下通关全 5 关，加冕传说级摸鱼大师！';
-        } else if (state.levelIdx >= 3) {
-          stamp = '职场隐士';
-          evalText = `${reason} 但能杀到高阶职级，你已经是深藏不露的办公室摸鱼高手！`;
-        } else if (state.levelIdx >= 1) {
-          stamp = '摸鱼新秀';
-          evalText = `${reason} 多去黑市升级防窥膜和静音垫，下次一定能逆袭！`;
-        } else {
-          stamp = '出师未捷';
-          evalText = `${reason} 别灰心，每个摸鱼大师都是从被抓包开始的！`;
-        }
-
-        const style=state.perfectDodges>=2?'极限卡点王':state.perfectDodges?'踩点高手':state.levelIdx>=2?'稳健派老油条':state.totalCoins?'带薪冲浪选手':'工位观察员';
-        evalText='【'+style+'】'+evalText;
-        lastCertData = {
-          heading: win ? '摸鱼大师认证书' : '摸鱼战绩认证卡',
-          stamp,
-          evalText,
-          rank: getLevel().rank,
-          coins: state.totalCoins,
-          perfect: state.perfectDodges,
-          combo: state.maxCombo
-        };
-
-        el.certHeading.textContent = lastCertData.heading;
-        el.certStamp.innerHTML = stamp.slice(0, 2) + '<br />' + stamp.slice(2);
-        el.certEval.textContent = evalText;
-        el.cRank.textContent = lastCertData.rank;
-        el.cCoins.textContent = `🪙 ${lastCertData.coins}`;
-        el.cPerfect.textContent = `${lastCertData.perfect} 次`;
-        el.cCombo.textContent = `${lastCertData.combo} 连击`;
-
+        const work=state.workSeconds,slack=state.slackSeconds;
+        const efficiency=100*slack/(slack+work||1);
+        const grade=win?(efficiency>=80||state.perfectDodges>=3?'S+':'S'):['D','C','B','A','A+'][state.levelIdx];
+        const [persona,comment]=win||state.escapes>=5?
+          ['表演型劳模','该员工在有限的工作时间内，展现了无限的个人发展潜力。建议立即晋升。']:
+          state.perfectDodges?['极限卡点王','每次路过，他都刚好打开报表。建议由他负责全公司的时间管理。']:
+          work>slack?['反向卷王','说好一起摸鱼，你怎么真把表做完了？下次记得给自己放个假。']:
+          state.escapes?['工位潜伏者','每次巡视都在忙，问他忙什么，他说在等下次巡视。']:
+          ['带薪体验官','入职时眼里有光，走近一看，是购物车的反光。建议先熟悉老板键。'];
+        const stats=[['实际工作时间',work.toFixed(1)+' 秒'],['带薪摸鱼时间',slack.toFixed(1)+' 秒'],['成功欺骗老板',state.escapes+' 次'],['极限逃脱',state.perfectDodges+' 次'],['摸鱼效率',efficiency.toFixed(1)+'%'],['年度绩效',grade]];
+        const stamp=win?'摸鱼大师':'人事已阅';
+        const meta=getLevel().rank+' · 累计 '+state.totalCoins+' 枚摸鱼币';
+        lastCertData={heading:'摸鱼大师年度绩效报告',stamp,persona,comment,stats,meta,reason:reason||'五关全通，荣获摸鱼大师称号！'};
+        el.certHeading.textContent=lastCertData.heading;
+        el.certStamp.innerHTML=stamp.slice(0,2)+'<br>'+stamp.slice(2);
+        $('personality').textContent='职场人格：'+persona;
+        $('report-stats').innerHTML=stats.map(([k,v])=>`<div class="cert-stat"><div class="cert-stat-k">${k}</div><div class="cert-stat-v">${v}</div></div>`).join('');
+        $('report-meta').textContent=meta+' · '+lastCertData.reason;
+        el.certEval.textContent='领导评语\n'+comment;
+        el.certModal.querySelector('.modal-card').scrollTop=0;
         el.certModal.classList.add('active');
       }
 
@@ -2782,20 +2790,20 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
         const d = lastCertData;
         const canvas = document.createElement('canvas');
         canvas.width = 640;
-        canvas.height = 440;
+        canvas.height = 720;
         const ctx = canvas.getContext('2d');
 
         ctx.fillStyle = '#F5F4EF';
-        ctx.fillRect(0, 0, 640, 440);
+        ctx.fillRect(0, 0, 640, 720);
         ctx.fillStyle = '#FFFFFF';
-        ctx.fillRect(22, 22, 596, 396);
+        ctx.fillRect(22, 22, 596, 676);
         ctx.strokeStyle = '#111111';
         ctx.lineWidth = 6;
-        ctx.strokeRect(22, 22, 596, 396);
+        ctx.strokeRect(22, 22, 596, 676);
 
         ctx.fillStyle = '#666660';
         ctx.font = 'bold 14px sans-serif';
-        ctx.fillText('OFFICIAL SLACKER CERTIFICATE', 48, 62);
+        ctx.fillText('ANNUAL REVIEW', 48, 62);
         ctx.fillStyle = '#111111';
         ctx.font = 'bold 30px sans-serif';
         ctx.fillText(d.heading, 48, 100);
@@ -2808,21 +2816,19 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
 
         ctx.fillStyle = '#222222';
         ctx.font = 'bold 17px sans-serif';
-        ctx.fillText(d.evalText.slice(0, 27), 48, 156);
-        if (d.evalText.length > 27) ctx.fillText(d.evalText.slice(27, 56), 48, 184);
-
-        const stats = [
-          ['最高职级', d.rank],
-          ['累计摸鱼币', `🪙 ${d.coins}`],
-          ['极限卡点次数', `${d.perfect} 次`],
-          ['最高连击', `${d.combo} 连击`]
-        ];
+        ctx.fillStyle='#004EA2';
+        ctx.font='bold 23px sans-serif';
+        ctx.fillText('职场人格：'+d.persona,48,159);
+        ctx.font='bold 17px sans-serif';
+        ctx.fillStyle='#222';
+        ctx.fillText(d.meta,48,191);
+        const stats=d.stats;
         stats.forEach((s, i) => {
           const col = i % 2;
           const row = Math.floor(i / 2);
           const x = 48 + col * 276;
           const y = 216 + row * 88;
-          ctx.fillStyle = '#F5F4EF';
+          ctx.fillStyle = i===5?'#FFB800':'#F5F4EF';
           ctx.fillRect(x, y, 256, 72);
           ctx.strokeStyle = '#111111';
           ctx.lineWidth = 3;
@@ -2837,6 +2843,20 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
         });
 
         ctx.save();
+        ctx.font='bold 17px sans-serif';
+        ctx.fillText(d.reason,48,500,544);
+        ctx.fillStyle='#F5F4EF';
+        ctx.fillRect(48,526,532,144);
+        ctx.fillStyle='#111';
+        ctx.font='bold 21px sans-serif';
+        ctx.fillText('领导评语',64,563);
+        ctx.font='18px sans-serif';
+        let line='',y=600;
+        for(const c of d.comment){
+          if(ctx.measureText(line+c).width>494){ctx.fillText(line,64,y);line='';y+=29}
+          line+=c;
+        }
+        ctx.fillText(line,64,y);
         ctx.translate(534, 88);
         ctx.rotate(0.24);
         ctx.fillStyle = 'rgba(255,255,255,0.9)';
@@ -2854,7 +2874,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
         ctx.restore();
 
         const link = document.createElement('a');
-        link.download = '摸鱼大师认证书.png';
+        link.download = '摸鱼大师年度绩效报告.png';
         link.href = canvas.toDataURL('image/png');
         link.click();
         showToast('战绩图已保存！');
@@ -2862,7 +2882,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
 
       function copyCertText() {
         const d = lastCertData;
-        const text = `【${d.heading}】我在《摸鱼大师：职场逆袭》获封「${d.stamp}」！最高职级：${d.rank}，累计摸鱼币：${d.coins}，极限卡点：${d.perfect}次，最高连击：${d.combo}连击。`;
+        const text=[d.heading,'职场人格：'+d.persona,'',...d.stats.map(([k,v])=>k+'：'+v),d.meta,d.reason,'','领导评语',d.comment].join('\n');
         const ta = document.createElement('textarea');
         ta.value = text;
         ta.style.position = 'fixed';
@@ -2870,7 +2890,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
         document.body.appendChild(ta);
         ta.select();
         try {
-          document.execCommand('copy');
+          if(!document.execCommand('copy'))throw Error('copy');
           showToast('战绩文案已复制到剪贴板！');
         } catch (e) {
           showToast('复制失败，请手动截图分享');
@@ -2880,6 +2900,7 @@ body{background:radial-gradient(#48484d 1px,transparent 1.4px) 0 0/18px 18px,#22
 
       function startNewRun() {
         sfx.hello();
+        state.workSeconds=state.slackSeconds=state.escapes=0;
         state.coins = 0;
         state.totalCoins = 0;
         state.combo = 0;
