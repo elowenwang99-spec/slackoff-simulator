@@ -2880,9 +2880,28 @@ ${bonus?'晋升奖金 +'+bonus+' 枚摸鱼币':'每次极限逃脱奖励 10 币�
         showToast('战绩图已保存！');
       }
 
+      let previousCaption=-1;
       function copyCertText() {
         const d = lastCertData;
-        const text=[d.heading,'职场人格：'+d.persona,'',...d.stats.map(([k,v])=>k+'：'+v),d.meta,d.reason,'','领导评语',d.comment].join('\n');
+        const [work,slack,escapes,perfect,eff,grade]=d.stats.map(pair=>pair[1]);
+        const captions=[
+          ['📢 这条仅老板不可见','🤫 看完帮我把 Excel 切回来。'],
+          ['🫡 领导，您要的工时明细来了','🫣 等等，我是不是发错群了？'],
+          ['🐟 年度盘点：我在工位养了多少鱼？','🎣 你来试试，看看谁才是这层楼的鱼王。'],
+          ['📰 工位快讯｜本人绩效新鲜出炉','🎤 记者追问工作心得，当事人已切回表格。'],
+          ['🧾 今天这份工资，花得明明白白','🧮 财务老师，咱们按出勤算就行。'],
+          ['🔍 老板搜了我的电脑，发现了这份报告','🗂️ 下次得把它藏进「报表_终版_真的终版」里。'],
+          [parseFloat(eff)>=70?'🏖️ 人在工位，心已年休':'☕ 明明来摸鱼，怎么还忙上了？','🕔 今天的事，交给明天的我。'],
+          [parseInt(perfect)?'⚡ 刚才那下切屏，够写进简历了':'⌨️ 键盘上最忙的键，可能是空格。','🏃 下次团建建议比手速。']
+        ];
+        const pick=previousCaption<0?Math.floor(Math.random()*captions.length):(previousCaption+1+Math.floor(Math.random()*(captions.length-1)))%captions.length;
+        previousCaption=pick;
+        const [intro,outro]=captions[pick];
+        const text=[intro,'', '📋 '+d.heading,'🎭 职场人格：'+d.persona,'🏢 '+d.meta,'',
+          '💻 实际工作 '+work+' ｜ 🐠 带薪摸鱼 '+slack,
+          '🥷 骗过老板 '+escapes+' ｜ ⚡ 极限逃脱 '+perfect,
+          '📈 摸鱼效率 '+eff+' ｜ 🏆 年度绩效 '+grade,
+          d.reason,'','💬 领导评语：'+d.comment,'',outro].join('\n');
         const ta = document.createElement('textarea');
         ta.value = text;
         ta.style.position = 'fixed';
@@ -2891,7 +2910,7 @@ ${bonus?'晋升奖金 +'+bonus+' 枚摸鱼币':'每次极限逃脱奖励 10 币�
         ta.select();
         try {
           if(!document.execCommand('copy'))throw Error('copy');
-          showToast('战绩文案已复制到剪贴板！');
+          showToast('已复制！再点一次换个说法 🎲');
         } catch (e) {
           showToast('复制失败，请手动截图分享');
         }
